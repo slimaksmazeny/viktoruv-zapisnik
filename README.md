@@ -2,7 +2,7 @@
 
 Osobní zápisník v jednom souboru (`index.html`), bez sestavování a závislostí.
 
-- **Herna:** balíčky karet a minihry se smyšlenými postavami.
+- **Herna:** Zóna 90 (taktický karetní fotbal), aréna, kuchyně, rytmická hra, swajpování, pexeso a balíčky karet.
 
 - **Spuštění:** GitHub Pages, nebo stačí otevřít `index.html` v prohlížeči.
 - **Data:** zůstávají v prohlížeči. Do repozitáře nikdy nenahrávej zálohu `.json`, obsahuje všechno včetně fotek.
