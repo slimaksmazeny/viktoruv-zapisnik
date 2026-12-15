@@ -1,0 +1,2 @@
+*.json
+!firebase-rules.json

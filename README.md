@@ -1,0 +1,9 @@
+# Viktorův zápisník
+
+Osobní zápisník v jednom souboru (`index.html`), bez sestavování a závislostí.
+
+- **Herna:** balíčky karet a minihry se smyšlenými postavami.
+
+- **Spuštění:** GitHub Pages, nebo stačí otevřít `index.html` v prohlížeči.
+- **Data:** zůstávají v prohlížeči. Do repozitáře nikdy nenahrávej zálohu `.json`, obsahuje všechno včetně fotek.
+- **Účty:** zapnou se vyplněním adresy Firebase Realtime Database do konstanty `CLOUD` v `index.html`. Pravidla databáze jsou ve `firebase-rules.json`. Karty se šifrují v zařízení, do databáze odchází jen nečitelný text.
