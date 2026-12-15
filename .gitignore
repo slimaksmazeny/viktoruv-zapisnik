@@ -1,1 +1,7 @@
 *.json
+*.p12
+*.jks
+heslo.txt
+klic/
+android/out/
+android/assets/

@@ -12,23 +12,14 @@ Osobní zápisník a herna v jednom souboru (`index.html`), bez sestavování a 
 
 Zůstávají v zařízení (localStorage a kopie v IndexedDB). Do repozitáře nikdy nenahrávej zálohu `.json`.
 
-## Balení do APK (Capacitor)
+## Aplikace pro Android
 
-Aplikace načítá tuhle stránku a `sw.js` drží offline kopii, takže nová verze se vydá pushem. První spuštění potřebuje internet.
+Malý nativní obal ve složce `android/` načítá tuhle stránku, takže nová verze se vydá pushem. Bez internetu použije uloženou kopii (`sw.js`), nebo verzi přibalenou v APK.
 
-```json
-{
-  "appId": "cz.viktor.zapisnik",
-  "appName": "Viktorův zápisník",
-  "webDir": "www",
-  "appendUserAgent": "ViktorApp/1.0",
-  "server": { "url": "https://slimaksmazeny.github.io/viktoruv-zapisnik/" }
-}
-```
-
-- Pluginy: `@capacitor/app` (tlačítko Zpět), `@capacitor/filesystem` a `@capacitor/share` (ukládání PNG a záloh), `@capacitor/clipboard`.
-- `AndroidManifest.xml`: oprávnění `INTERNET` a `CAMERA`, u `<application>` nastavit `android:allowBackup="false"`, ať se data nekopírují na Google.
-- **`appId`, podpisový klíč ani `server.url` už nikdy neměnit.** Jinak se aktualizace nenainstaluje, nebo aplikace neuvidí stará data.
+- Sestavení: `index.html` a `icon.png` zkopírovat do `android/assets/`, klíč a heslo do složky `klic/` vedle `android/` a spustit `android/build.sh` (Android SDK: platform 34, build-tools 35, proměnná `ANDROID_HOME`).
+- Při novém APK zvýšit `versionCode` v `AndroidManifest.xml`.
+- **ID `cz.viktor.zapisnik`, podpisový klíč ani adresu stránky nikdy neměnit.** Jinak se aktualizace nenainstaluje, nebo aplikace neuvidí stará data.
+- **Klíč ani heslo do repozitáře nikdy nepatří.**
 
 ## Zvuky a písma
 

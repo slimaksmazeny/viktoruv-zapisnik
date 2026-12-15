@@ -451,6 +451,9 @@ header.top h1{user-select:none;-webkit-user-select:none;touch-action:manipulatio
 <script>
 'use strict';
 /* ───────── Data ───────── */
+/* Starší Android WebView */
+if(!window.structuredClone)window.structuredClone=o=>JSON.parse(JSON.stringify(o));
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){const[a,b,c,d]=Array.isArray(r)?r:[r,r,r,r],m=Math.min(Math.abs(w),Math.abs(h))/2,q=v=>Math.min(v||0,m);this.moveTo(x+q(a),y);this.arcTo(x+w,y,x+w,y+h,q(b));this.arcTo(x+w,y+h,x,y+h,q(c));this.arcTo(x,y+h,x,y,q(d));this.arcTo(x,y,x+w,y,q(a));this.closePath()};
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -462,13 +465,14 @@ const ENV_APK=Boolean(window.Capacitor)||/ViktorApp/i.test(navigator.userAgent);
 let IS_APK=ENV_APK||(()=>{try{return localStorage.getItem('vz_spicy')==='1'}catch(e){return false}})();
 
 const STATS=[
- {k:'VZH',n:'Vzhled',w:.18,c:['Krása je prý uvnitř. Hledáš dál','Příjemná na pohled, beze spěchu','Otáčí se za ní půlka tramvaje','Zapomněl jsi, co jsi chtěl říct']},
- {k:'INT',n:'Výkon v posteli',w:.18,c:['Jiskra zůstala v zapalovači','Slušný základ, chemie se ladí','Chemie, že by zíral i Mendělejev','Sousedi už pozdravují s respektem']},
- {k:'KOM',n:'Komunikace a chování',w:.15,c:['„Ok.“ A tři dny ticho','Odepíše, když zrovna nabíjí','Píše, poslouchá a ptá se zpátky','Řekne věci na rovinu a ještě hezky']},
- {k:'VZT',n:'Vztah',w:.15,c:['Spíš přestupní stanice','Něco tu je, jen neví co','Je na ni spoleh a táhne to dál','Představil bys ji babičce. Hned']},
- {k:'KUC',n:'Vaření a péče',w:.11,c:['Objednává Wolt i na čaj','Zvládne základy a snídani','Skvěle vaří a stará se','Michelin úroveň & absolutní péče']},
+ {k:'VZH',n:'Vzhled',w:.16,c:['Krása je prý uvnitř. Hledáš dál','Příjemná na pohled, beze spěchu','Otáčí se za ní půlka tramvaje','Zapomněl jsi, co jsi chtěl říct']},
+ {k:'INT',n:'Výkon v posteli',w:.16,c:['Jiskra zůstala v zapalovači','Slušný základ, chemie se ladí','Chemie, že by zíral i Mendělejev','Sousedi už pozdravují s respektem']},
+ {k:'KOM',n:'Komunikace a chování',w:.13,c:['„Ok.“ A tři dny ticho','Odepíše, když zrovna nabíjí','Píše, poslouchá a ptá se zpátky','Řekne věci na rovinu a ještě hezky']},
+ {k:'VZT',n:'Vztah',w:.13,c:['Spíš přestupní stanice','Něco tu je, jen neví co','Je na ni spoleh a táhne to dál','Představil bys ji babičce. Hned']},
+ {k:'KUC',n:'Vaření a péče',w:.10,c:['Objednává Wolt i na čaj','Zvládne základy a snídani','Skvěle vaří a stará se','Michelin úroveň & absolutní péče']},
  {k:'POD',n:'Podpora',w:.09,c:['Tvoje plány ji uspávají','Drží palce, když si vzpomene','Fandí ti i v pondělí ráno','Věří ti víc než ty sám sobě']},
- {k:'VER',n:'Věrnost',w:.14,c:['Oči jí těkají po celé místnosti','Slušný základ, když není nuda','Drží basu a neřeší jiné','Absolutní loajalita, ruka do ohně']}
+ {k:'VER',n:'Věrnost',w:.12,c:['Oči jí těkají po celé místnosti','Slušný základ, když není nuda','Drží basu a neřeší jiné','Absolutní loajalita, ruka do ohně']},
+ {k:'HUM',n:'Humor a vibe',w:.11,c:['Vtipy vysvětluje, ale nesměje se','Občas se zasměje, když má náladu','Skvělý smysl pro humor, táhne zábavu','Smějete se spolu i věcem, co nedávají smysl']}
 ];
 /* Ikony statistik, mřížka 24×24, kreslí se linkou. Stejná data používá SVG i canvas. */
 const ICO={
@@ -478,7 +482,8 @@ const ICO={
  VZT:'M8.5 6A6 6 0 1 0 8.5 18A6 6 0 1 0 8.5 6ZM15.5 6A6 6 0 1 0 15.5 18A6 6 0 1 0 15.5 6Z',
  KUC:'M6.5 21V13.5A4.6 4.6 0 0 1 6.8 4.6A5.6 5.6 0 0 1 17.2 4.6A4.6 4.6 0 0 1 17.5 13.5V21ZM6.5 17.2H17.5',
  POD:'M12 2L20 5V11.5C20 16.8 16.6 20 12 22C7.4 20 4 16.8 4 11.5V5ZM8.3 11.8L11 14.5L15.8 9.3',
- VER:'M5 10.5H19V21H5ZM8 10.5V7A4 4 0 0 1 16 7V10.5M12 14.5V17.2'};
+ VER:'M5 10.5H19V21H5ZM8 10.5V7A4 4 0 0 1 16 7V10.5M12 14.5V17.2',
+ HUM:'M12 2.5A9.5 9.5 0 1 0 12 21.5A9.5 9.5 0 1 0 12 2.5ZM7 13.5C8.2 18 15.8 18 17 13.5ZM8.8 8.2V9.8M15.2 8.2V9.8'};
 const ico=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
 /* Rozpad INT: hlavní hodnota je průměr těchto čtyř */
 const ISUB=[
@@ -488,7 +493,7 @@ const ISUB=[
  {k:'ote',n:'Otevřenost a hravost',c:['Světlo zhasnout a nemluvit','Něco nového? Možná o Vánocích','Nápady má i ona','S ní není úterý nikdy obyčejné']}];
 const subAvg=o=>Math.round(ISUB.reduce((a,x)=>a+o[x.k],0)/4),subAll=v=>Object.fromEntries(ISUB.map(x=>[x.k,v]));
 const POSE=['Klasika z očí do očí','Zezadu / Doggy','Nahoře / Cowgirl','Lžičky po ránu','Spontánní rychlovka','Maraton při svíčkách','Experimenty & hračky'];
-const DEMO_VER={'demo-1':95,'demo-2':88,'demo-3':62,'demo-4':21};
+const DEMO_ST={'demo-1':{VER:95,HUM:91},'demo-2':{VER:88,HUM:84},'demo-3':{VER:62,HUM:71},'demo-4':{VER:21,HUM:33}};
 const ROLES={WIF:'Wife Material',SOU:'Soulmate',RED:'Red Flag',FWB:'Bez závazků',CHA:'Chaos',EXC:'Exkluzivní',MYT:'Nedostupná'};
 const ZODIAC=['♈ Beran','♉ Býk','♊ Blíženci','♋ Rak','♌ Lev','♍ Panna','♎ Váhy','♏ Štír','♐ Střelec','♑ Kozoroh','♒ Vodnář','♓ Ryby'];
 const LOOKS=['Drobná / Petite','Atletická / Fit','Vysoká modelka','Ženské křivky','Přirozená kráska','Glam / Upravená'];
@@ -500,11 +505,11 @@ const REDF=['Ghosting / Pozdní odpovědi','Pořád řeší ex','Toxická žárl
 const LOVE=['Fyzický dotek','Slova ujištění','Společný čas','Pozornost & Dárky','Skutky služby'];
 const DRINKS=['Espresso Martini','Prosecco','Sushi','Steak','Matcha latte','Aperol Spritz'];
 const PRESETS=[
- {n:'✨ Prázdný list',role:'SOU',s:[50,50,50,50,50,50,50],v:[],g:[],r:[]},
- {n:'💍 Wife Material',role:'WIF',s:[82,80,90,92,89,91,94],v:['Hodná holka od vedle','Domácí typ / Kuchařka'],g:['Podporuje moje cíle','Umí vařit','Věrná a spolehlivá'],r:[]},
- {n:'🔥 Toxic 10/10 Baddie',role:'RED',s:[97,95,38,30,25,34,24],v:['Party & Rave','Luxury / High Maintenance'],g:['Vysoké libido'],r:['Testy a manipulace','Zbytečné scény a drama','Závislá na pozornosti z IG']},
- {n:'🥂 Pohodová FWB',role:'FWB',s:[82,88,83,50,48,62,58],v:['Party & Rave','Cestovatelka'],g:['Žádné zbytečné drama','Skvělá komunikace'],r:[]},
- {n:'🌙 Tajemná múza',role:'MYT',s:[86,78,66,68,58,72,66],v:['Umělecká duše','Astro & Spirit'],g:['Skvělý smysl pro humor'],r:['Ghosting / Pozdní odpovědi']}
+ {n:'✨ Prázdný list',role:'SOU',s:[50,50,50,50,50,50,50,50],v:[],g:[],r:[]},
+ {n:'💍 Wife Material',role:'WIF',s:[82,80,90,92,89,91,94,86],v:['Hodná holka od vedle','Domácí typ / Kuchařka'],g:['Podporuje moje cíle','Umí vařit','Věrná a spolehlivá'],r:[]},
+ {n:'🔥 Toxic 10/10 Baddie',role:'RED',s:[97,95,38,30,25,34,24,44],v:['Party & Rave','Luxury / High Maintenance'],g:['Vysoké libido'],r:['Testy a manipulace','Zbytečné scény a drama','Závislá na pozornosti z IG']},
+ {n:'🥂 Pohodová FWB',role:'FWB',s:[82,88,83,50,48,62,58,84],v:['Party & Rave','Cestovatelka'],g:['Žádné zbytečné drama','Skvělá komunikace'],r:[]},
+ {n:'🌙 Tajemná múza',role:'MYT',s:[86,78,66,68,58,72,66,70],v:['Umělecká duše','Astro & Spirit'],g:['Skvělý smysl pro humor'],r:['Ghosting / Pozdní odpovědi']}
 ];
 const TIERS={
  crown:{n:'CROWN JEWEL',min:90,bg:['#2B2213','#0C0B0D','#100E0E','#3A2D12'],ink:'#F6E4AE',ac:'#D4AF37',aura:'#E8C558',chip:['#17130B','#F1D98E']},
@@ -601,7 +606,7 @@ function portraitSrc(p){
 const SHIELD='M300 18C345 44 400 52 452 40L500 28C520 62 545 78 578 84L578 640C578 700 540 728 480 752C410 780 345 796 300 826C255 796 190 780 120 752C60 728 22 700 22 640L22 84C55 78 80 62 100 28L148 40C200 52 255 44 300 18Z';
 const FRAME='M216 100L512 100L544 132L544 448L512 480L216 480Z';
 const CROWN='M-30 14L-36 -16L-16 0L0 -24L16 0L36 -16L30 14Z';
-const POS=[[164,601],[164,642],[164,683],[164,724],[334,601],[334,642],[334,683]];
+const POS=[[164,601],[164,642],[164,683],[164,724],[340,601],[340,642],[340,683],[340,724]];
 const tagSize=t=>Math.min(17,250/Math.max(1,t.length*.6));
 const nameSize=n=>Math.min(50,Math.max(27,790/Math.max(1,n.length)));
 let cid=0;
@@ -665,7 +670,8 @@ const IN_APP=()=>!!CAP()||/; wv\)/.test(navigator.userAgent);
 const b64of=b=>new Promise((r,j)=>{const f=new FileReader;f.onload=()=>r(String(f.result).split(',')[1]);f.onerror=j;f.readAsDataURL(b)});
 async function saveBlob(blob,name){
   if(IN_APP()){
-    const P=CAP();
+    const P=CAP(),V=window.ViktorNative;
+    if(V?.save)try{const id=uid(),d=await b64of(blob);return await new Promise(r=>{(window.__vnq=window.__vnq||{})[id]=r;window.__vn=(i,x)=>{const f=__vnq[i];if(f){delete __vnq[i];f(x)}};V.save(id,name,blob.type.split(';')[0],d)})}catch(e){}
     if(P?.Filesystem&&P?.Share){try{const{uri}=await P.Filesystem.writeFile({path:name,data:await b64of(blob),directory:'CACHE'});try{await P.Share.share({title:name,files:[uri]})}catch(e){return'cancel'}return'file'}catch(e){}}
     if(blob.type!=='image/png')return'no';
     const u=URL.createObjectURL(blob),d=$('#dlg');d.innerHTML=`<div style="text-align:center"><h2 id="dlgT">Karta jako obrázek</h2><p>Ukládání souborů tu není dostupné. Udělej snímek obrazovky.</p><img alt="" src="${u}" style="width:100%;max-height:60vh;object-fit:contain;margin-bottom:14px"><button class="btn pri">Zavřít</button></div>`;d.hidden=false;$('button',d).focus();d.onkeydown=null;d.onclick=e=>{if(e.target.closest('button')){d.hidden=true;d.onclick=null;URL.revokeObjectURL(u)}};return'view'}
@@ -677,13 +683,13 @@ async function downloadPNG(p){
     const c=await cardCanvas(p,hide),b=await new Promise(r=>c.toBlob(r,'image/png'));
     if(!b)throw 0;
     const R=await saveBlob(b,(norm(p.name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'karta')+'-viktoruv-zapisnik.png');
-    if(R==='file'){Snd.p('ok');toast(hide?'Karta uložena. Hodnota INT je v obrázku skrytá.':'Karta uložena.')}
+    if(R==='file'){Snd.p('ok');toast((window.ViktorNative?'Karta je v galerii.':'Karta uložena.')+(hide?' Hodnota INT je v obrázku skrytá.':''))}
   }catch(e){toast('Obrázek se nepodařilo vytvořit. Zkus to znovu.')}
 }
 
 /* ───────── Stav a úložiště ───────── */
 const KEY='viktoruv-zapisnik.v1',DKEY='viktoruv-zapisnik.koncept';
-function blank(){return{id:null,name:'',birth:'',age:'',role:'SOU',zodiac:'',looks:[],city:'',origin:'',status:STATUS[0],vibes:[],stats:statObj([50,50,50,50,50,50,50]),isub:subAll(50),pos:[],top:'',log:[],verEst:false,green:[],red:[],love:'',drink:'',date:'',icks:'',notes:'',photo:null,avatar:{skin:1,hair:0,hc:3,eye:0,lip:0,fit:0,acc:0},ptab:'svg'}}
+function blank(){return{id:null,name:'',birth:'',age:'',role:'SOU',zodiac:'',looks:[],city:'',origin:'',status:STATUS[0],vibes:[],stats:statObj([50,50,50,50,50,50,50,50]),isub:subAll(50),pos:[],top:'',log:[],est:[],green:[],red:[],love:'',drink:'',date:'',icks:'',notes:'',photo:null,avatar:{skin:1,hair:0,hc:3,eye:0,lip:0,fit:0,acc:0},ptab:'svg'}}
 const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
 const arr=v=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,60)))].slice(0,40):[];
 /* Pročistí data z úložiště i z importu. Bez jména nebo s věkem pod 18 vrací null. */
@@ -693,8 +699,9 @@ function clean(r){
   if(!name||!(age>=MIN_AGE&&age<=99))return null;
   const p={...b,id:/^[\w-]{1,40}$/.test(r.id)?r.id:uid(),name,birth:bb?r.birth:'',age,role:ROLES[r.role]?r.role:'SOU',zodiac:ZODIAC.includes(r.zodiac)?r.zodiac:'',looks:arr(r.looks),city:str(r.city,60),origin:str(r.origin,60),status:STATUS.includes(r.status)?r.status:STATUS[0],vibes:arr(r.vibes),green:arr(r.green),red:arr(r.red),love:LOVE.includes(r.love)?r.love:'',drink:str(r.drink,120),date:str(r.date,300),icks:str(r.icks,300),notes:str(r.notes,8000),demo:!!r.demo,createdAt:Number(r.createdAt)||Date.now(),updatedAt:Number(r.updatedAt)||Number(r.createdAt)||Date.now(),serial:clamp(Math.round(Number(r.serial))||0,0,9999)};
   const N=v=>clamp(Math.round(Number(v))||0,0,99);STATS.forEach(s=>p.stats[s.k]=N(r.stats?.[s.k]));
-  /* Starší karty Věrnost neměly: doplní se odhad z ostatních hodnot, aby OVR neskočilo */
-  p.verEst=r.stats?.VER==null?!DEMO_VER[r.id]:!!r.verEst;if(r.stats?.VER==null)p.stats.VER=DEMO_VER[r.id]??Math.round(STATS.reduce((a,x)=>x.k==='VER'?a:a+p.stats[x.k]*x.w,0)/.86);
+  /* Starší karty některé kategorie neměly: doplní se odhad z ostatních hodnot, aby OVR neskočilo */
+  const mis=STATS.filter(x=>r.stats?.[x.k]==null).map(x=>x.k),kn=STATS.filter(x=>!mis.includes(x.k)),av=kn.length?Math.round(kn.reduce((a,x)=>a+p.stats[x.k]*x.w,0)/kn.reduce((a,x)=>a+x.w,0)):50,ds=DEMO_ST[r.id]||{};
+  mis.forEach(k=>p.stats[k]=ds[k]??av);p.est=[...new Set([...mis.filter(k=>ds[k]==null),...(Array.isArray(r.est)?r.est:r.verEst?['VER']:[])])].filter(k=>STATS.some(x=>x.k===k));
   p.isub={};ISUB.forEach(x=>p.isub[x.k]=N(r.isub?.[x.k]??p.stats.INT));if(r.isub)p.stats.INT=subAvg(p.isub);
   p.pos=arr(r.pos);p.top=p.pos.includes(r.top)?r.top:p.pos[0]||'';
   p.log=(Array.isArray(r.log)?r.log:[]).map(e=>e&&/^\d{4}-\d\d-\d\d$/.test(e.d)?{id:/^[\w-]{1,40}$/.test(e.id)?e.id:uid(),d:e.d,c:Number(e.c)||0,t:str(e.t,60),s:clamp(Math.round(Number(e.s))||1,1,10),n:str(e.n,1000),g:arr(e.g).slice(0,8)}:null).filter(Boolean).slice(0,999).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.c-b.c);
@@ -706,10 +713,10 @@ function clean(r){
 function demos(){
   const d=Date.now(),day=864e5;
   return [
-   {name:'Eliška',age:26,role:'WIF',zodiac:ZODIAC[3],looks:['Přirozená kráska'],city:'Praha, Vinohrady',origin:ORIGINS[3],status:STATUS[2],vibes:['Domácí typ / Kuchařka','Milovnice zvířat','Cestovatelka'],stats:statObj([93,90,92,94,89,93,95]),green:['Píše první','Umí vařit','Podporuje moje cíle','Věrná a spolehlivá'],red:[],love:LOVE[2],drink:'Prosecco a domácí svíčková',date:'Ranní trh na Jiřáku, pak se spolu ztratit v Grébovce',icks:'Nesnáší, když někdo odkládá budík víc než dvakrát',notes:'Potkali jsme se na kolaudaci u Kuby. Hledala vývrtku, já taky, a nakonec jsme to pivo stejně otevřeli zapalovačem.\n\nPrvní rande mělo trvat hodinu, skončilo na noční tramvaji 22 s kebabem. Pamatuje si jména všech mých kamarádů i jejich psů.',pos:['Lžičky po ránu','Klasika z očí do očí'],log:[{id:'d1',d:'2026-10-03',t:'Po kolaudaci u Kuby',s:8,n:'Začalo to kebabem, skončilo snídaní.'},{id:'d2',d:'2026-11-14',t:'Chata bez signálu',s:10,n:'Krb, deka a žádné stories.'}],avatar:{skin:1,hair:1,hc:2,eye:2,lip:0,fit:1,acc:1},createdAt:d-day*40},
-   {name:'Natálie',age:24,role:'EXC',zodiac:ZODIAC[4],looks:['Atletická / Fit'],city:'Brno, Veveří',origin:ORIGINS[4],status:STATUS[0],vibes:['Gym Girl','Kariéristka','Adrenalin & Sport'],stats:statObj([88,87,85,84,79,86,88]),green:['Skvělý smysl pro humor','Nabízí se zaplatit','Skvělá komunikace'],red:['Ghosting / Pozdní odpovědi'],love:LOVE[0],drink:'Steak a proteinový puding',date:'Lezecká stěna a potom burger, o kterém nikdo nesmí vědět',icks:'Muži, co po sobě neuklízejí činky',notes:'Opravila mi techniku mrtvého tahu dřív, než se představila. Na dřepu dává víc než půlka mojí party.\n\nV týdnu odepisuje až po desáté večer, ale když řekne, že přijde, tak přijde.',avatar:{skin:2,hair:2,hc:1,eye:1,lip:3,fit:0,acc:0},createdAt:d-day*21},
-   {name:'Sofie',age:25,role:'FWB',zodiac:ZODIAC[10],looks:['Vysoká modelka'],city:'Praha, Letná',origin:ORIGINS[0],status:STATUS[3],vibes:['Umělecká duše','Astro & Spirit'],stats:statObj([84,86,74,49,41,60,62]),green:['Žádné zbytečné drama'],red:['Nespolehlivá'],love:LOVE[1],drink:'Espresso Martini',date:'Výstava v DOXu, ona vysvětluje, já kývám',icks:'Merkur v retrográdu. Tedy skoro pořád',notes:'V biu měla „hledám někoho na výstavy“. Byli jsme na třech a ani u jedné jsme nedošli do druhého patra.\n\nObčas zmizí na týden do lesa bez signálu a vrátí se s keramikou.',avatar:{skin:0,hair:6,hc:4,eye:3,lip:1,fit:2,acc:2},createdAt:d-day*9},
-   {name:'Vanessa',age:27,role:'RED',zodiac:ZODIAC[7],looks:['Glam / Upravená'],city:'Praha, Pařížská',origin:ORIGINS[2],status:STATUS[4],vibes:['Party & Rave','Luxury / High Maintenance'],stats:statObj([97,94,36,29,18,32,21]),green:['Vysoké libido'],red:['Pořád řeší ex','Testy a manipulace','Závislá na pozornosti z IG','Zbytečné scény a drama'],love:LOVE[3],drink:'Cokoliv s prskavkou',date:'Rooftop bar s dobrým světlem na fotky',icks:'Slovo „rozpočet“',notes:'První rande: 14 stories, z toho na dvou můj loket.\n\nJejí ex se jmenuje taky Viktor, takže nikdy nevím, o kom mluví. Archivováno z důvodu duševního zdraví.',avatar:{skin:2,hair:0,hc:0,eye:1,lip:2,fit:3,acc:3},createdAt:d-day*3}
+   {name:'Eliška',age:26,role:'WIF',zodiac:ZODIAC[3],looks:['Přirozená kráska'],city:'Praha, Vinohrady',origin:ORIGINS[3],status:STATUS[2],vibes:['Domácí typ / Kuchařka','Milovnice zvířat','Cestovatelka'],stats:statObj([93,90,92,94,89,93,95,91]),green:['Píše první','Umí vařit','Podporuje moje cíle','Věrná a spolehlivá'],red:[],love:LOVE[2],drink:'Prosecco a domácí svíčková',date:'Ranní trh na Jiřáku, pak se spolu ztratit v Grébovce',icks:'Nesnáší, když někdo odkládá budík víc než dvakrát',notes:'Potkali jsme se na kolaudaci u Kuby. Hledala vývrtku, já taky, a nakonec jsme to pivo stejně otevřeli zapalovačem.\n\nPrvní rande mělo trvat hodinu, skončilo na noční tramvaji 22 s kebabem. Pamatuje si jména všech mých kamarádů i jejich psů.',pos:['Lžičky po ránu','Klasika z očí do očí'],log:[{id:'d1',d:'2026-10-03',t:'Po kolaudaci u Kuby',s:8,n:'Začalo to kebabem, skončilo snídaní.'},{id:'d2',d:'2026-11-14',t:'Chata bez signálu',s:10,n:'Krb, deka a žádné stories.'}],avatar:{skin:1,hair:1,hc:2,eye:2,lip:0,fit:1,acc:1},createdAt:d-day*40},
+   {name:'Natálie',age:24,role:'EXC',zodiac:ZODIAC[4],looks:['Atletická / Fit'],city:'Brno, Veveří',origin:ORIGINS[4],status:STATUS[0],vibes:['Gym Girl','Kariéristka','Adrenalin & Sport'],stats:statObj([88,87,85,84,79,86,88,84]),green:['Skvělý smysl pro humor','Nabízí se zaplatit','Skvělá komunikace'],red:['Ghosting / Pozdní odpovědi'],love:LOVE[0],drink:'Steak a proteinový puding',date:'Lezecká stěna a potom burger, o kterém nikdo nesmí vědět',icks:'Muži, co po sobě neuklízejí činky',notes:'Opravila mi techniku mrtvého tahu dřív, než se představila. Na dřepu dává víc než půlka mojí party.\n\nV týdnu odepisuje až po desáté večer, ale když řekne, že přijde, tak přijde.',avatar:{skin:2,hair:2,hc:1,eye:1,lip:3,fit:0,acc:0},createdAt:d-day*21},
+   {name:'Sofie',age:25,role:'FWB',zodiac:ZODIAC[10],looks:['Vysoká modelka'],city:'Praha, Letná',origin:ORIGINS[0],status:STATUS[3],vibes:['Umělecká duše','Astro & Spirit'],stats:statObj([84,86,74,49,41,60,62,71]),green:['Žádné zbytečné drama'],red:['Nespolehlivá'],love:LOVE[1],drink:'Espresso Martini',date:'Výstava v DOXu, ona vysvětluje, já kývám',icks:'Merkur v retrográdu. Tedy skoro pořád',notes:'V biu měla „hledám někoho na výstavy“. Byli jsme na třech a ani u jedné jsme nedošli do druhého patra.\n\nObčas zmizí na týden do lesa bez signálu a vrátí se s keramikou.',avatar:{skin:0,hair:6,hc:4,eye:3,lip:1,fit:2,acc:2},createdAt:d-day*9},
+   {name:'Vanessa',age:27,role:'RED',zodiac:ZODIAC[7],looks:['Glam / Upravená'],city:'Praha, Pařížská',origin:ORIGINS[2],status:STATUS[4],vibes:['Party & Rave','Luxury / High Maintenance'],stats:statObj([97,94,36,29,18,32,21,33]),green:['Vysoké libido'],red:['Pořád řeší ex','Testy a manipulace','Závislá na pozornosti z IG','Zbytečné scény a drama'],love:LOVE[3],drink:'Cokoliv s prskavkou',date:'Rooftop bar s dobrým světlem na fotky',icks:'Slovo „rozpočet“',notes:'První rande: 14 stories, z toho na dvou můj loket.\n\nJejí ex se jmenuje taky Viktor, takže nikdy nevím, o kom mluví. Archivováno z důvodu duševního zdraví.',avatar:{skin:2,hair:0,hc:0,eye:1,lip:2,fit:3,acc:3},createdAt:d-day*3}
   ].map((p,i)=>clean({...p,id:'demo-'+(i+1),demo:true,serial:i+1}));
 }
 let S={profiles:[],crownId:null,vip:false,seq:0,game:null,ack:0,pin:null,savedAt:0,backupAt:0,settings:{theme:'dark',sound:true,vol:80,vib:true,layout:'grid',sort:'ovr',hideInt:true}};
@@ -738,11 +745,12 @@ const ROS=[
 ['Valérie','Moderuje ranní rádio. V deset večer už spí.'],['Wanda','Iluzionistka. Pořád hledáš svoje hodinky.'],['Xenie','Testuje hry. Na rande najde tři bugy.'],['Yveta','Jezdí rallye. Do Ikey to zvládne za čtyři minuty.'],['Zora','Astronomka. Romantika s dalekohledem za půl milionu.'],['Alžběta','Šermířka. Hádky s ní mají pravidla.'],['Blanka','Dělá keramiku a každý hrnek má jméno.'],['Darina','Veterinářka. Tvého psa miluje víc než tebe.'],['Elen','Potápěčka. Zprávy čte, až se vynoří.'],['Gábina','Stand-up komička. Budeš v příštím setu.'],
 ['Helena','Hlídá mosty jako statička. Na tebe se taky podívá.'],['Iveta','Zpívá v metalové kapele a peče bábovky.'],['Johana','Kartografka, která se ztrácí v Kauflandu.'],['Klaudie','Šéfkuchařka. Tvoje těstoviny raději nekomentuje.'],['Linda','Trénuje plavce. Pípá jí stopky i při líbání.'],['Monika','Florista. Z benzinkové kytky pozná i benzinku.'],['Nikol','Programuje semafory. Ten oranžový byl schválně.'],['Pavla','Včelařka. Na první rande přinesla med i kuklu.'],['Renata','Tančí tango a vede vždycky ona.'],['Sára','Hledá meteority. Zatím má plný kufr šutrů.']];
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const ROSTER=(()=>{const R=rng(6767),R2=rng(4242),pick=a=>a[Math.floor(R()*a.length)],T=[...Array(4).fill('crown'),...Array(6).fill('elite'),...Array(10).fill('gold'),...Array(10).fill('silver'),...Array(10).fill('bronze')];
+const ROSTER=(()=>{const R=rng(6767),R2=rng(4242),R3=rng(8118),pick=a=>a[Math.floor(R()*a.length)],T=[...Array(4).fill('crown'),...Array(6).fill('elite'),...Array(10).fill('gold'),...Array(10).fill('silver'),...Array(10).fill('bronze')];
   for(let i=T.length;i--;){const j=Math.floor(R()*(i+1));[T[i],T[j]]=[T[j],T[i]]}
   const M={crown:91,elite:86,gold:79,silver:70,bronze:56},SP={crown:7,elite:11,gold:17,silver:24,bronze:30};
   return ROS.map(([name,bio],i)=>{const k=T[i];let o6,n=0;const ow=[.2,.2,.18,.18,.12,.12],oo=a=>{let v=a.reduce((q,x,h)=>q+x*ow[h],0);const m=Math.min(...a);if(m>=88)v+=2;else if(m>=82)v++;return clamp(Math.round(v),0,99)};do{o6=ow.map(()=>clamp(Math.round(M[k]+(R()-.5)*2*SP[k]),12,99))}while(tierKey(oo(o6))!==k&&++n<900);
-    let stats=statObj([...o6,M[k]]);const b0=clamp(Math.round(M[k]+(R2()-.5)*2*SP[k]),12,99);for(let e=0;e<99;e++){const t=[b0+e,b0-e].find(v=>v>=12&&v<=99&&tierKey(calcOVR({...stats,VER:v}))===k);if(t!=null){stats.VER=t;break}}
+    const o7=a=>{let v=a.reduce((q,x,h)=>q+x*[.18,.18,.15,.15,.11,.09,.14][h],0);const m=Math.min(...a);if(m>=88)v+=2;else if(m>=82)v++;return clamp(Math.round(v),0,99)};let stats=statObj([...o6,M[k],M[k]]);const b0=clamp(Math.round(M[k]+(R2()-.5)*2*SP[k]),12,99);for(let e=0;e<99;e++){const t=[b0+e,b0-e].find(v=>v>=12&&v<=99&&tierKey(o7([...o6,v]))===k);if(t!=null){stats.VER=t;break}}
+    const h0=clamp(Math.round(M[k]+(R3()-.5)*2*SP[k]),12,99);for(let e=0;e<99;e++){const t=[h0+e,h0-e].find(v=>v>=12&&v<=99&&tierKey(calcOVR({...stats,HUM:v}))===k);if(t!=null){stats.HUM=t;break}}
     return{id:'g'+(i+1),fic:true,name,bio,age:21+Math.floor(R()*14),role:pick(Object.keys(ROLES)),zodiac:pick(ZODIAC),stats,avatar:{skin:Math.floor(R()*6),hair:i%7,hc:Math.floor(R()*8),eye:Math.floor(R()*5),lip:Math.floor(R()*4),fit:Math.floor(R()*4),acc:Math.floor(R()*5)},photo:null,serial:i+1,likes:Math.floor(R()*3)}})})();
 const FIC=Object.fromEntries(ROSTER.map(p=>[p.id,p]));
 /* ───────── Zvuk: nahrávky (CC0) z banky na konci souboru + jemná syntéza pro basy ───────── */
@@ -950,7 +958,7 @@ vn.addEventListener('input',e=>{
     syncMystery()}
   else if(t.dataset.is){d.isub[t.dataset.is]=+t.value;d.stats.INT=subAvg(d.isub);syncSub(t.dataset.is);syncSlider('INT');if(Math.abs((t._l??-9)-t.value)>2){t._l=+t.value;Snd.p('tick',{r:.8+t.value/160,w:0})}}
   else if(t.id==='f-top')d.top=t.value;
-  else if(t.dataset.s){d.stats[t.dataset.s]=+t.value;if(t.dataset.s==='VER')d.verEst=false;if(t.dataset.s==='INT'){const f=d.stats.INT-subAvg(d.isub);ISUB.forEach(x=>d.isub[x.k]=clamp(d.isub[x.k]+f,0,99));if(subAvg(d.isub)!==d.stats.INT)d.isub=subAll(d.stats.INT)}syncSlider(t.dataset.s);if(Math.abs((t._l??-9)-t.value)>2){t._l=+t.value;Snd.p('tick',{r:.8+t.value/160,w:0})}}
+  else if(t.dataset.s){d.stats[t.dataset.s]=+t.value;d.est=d.est.filter(k=>k!==t.dataset.s);if(t.dataset.s==='INT'){const f=d.stats.INT-subAvg(d.isub);ISUB.forEach(x=>d.isub[x.k]=clamp(d.isub[x.k]+f,0,99));if(subAvg(d.isub)!==d.stats.INT)d.isub=subAll(d.stats.INT)}syncSlider(t.dataset.s);if(Math.abs((t._l??-9)-t.value)>2){t._l=+t.value;Snd.p('tick',{r:.8+t.value/160,w:0})}}
   else if(t.id==='f-origin'){d.origin=t.value;syncMystery()}
   else return;
   saveDraft();
@@ -967,7 +975,7 @@ vn.addEventListener('click',e=>{
     const st=g.scrollLeft;syncChips();g.scrollLeft=st;
     if(g.id)[...$$('[data-v]',g)].find(x=>x.dataset.v===D.v)?.focus({preventScroll:true});
     syncMystery();saveDraft();
-  }else if(D.preset){const p=PRESETS[D.preset];d.stats=statObj(p.s);d.isub=subAll(d.stats.INT);d.verEst=false;d.role=p.role;d.vibes=[...p.v];d.green=[...p.g];d.red=[...p.r];fillForm();saveDraft();Snd.p('shuf');toast('Předvolba nastavena. Všechno můžeš doladit.')}
+  }else if(D.preset){const p=PRESETS[D.preset];d.stats=statObj(p.s);d.isub=subAll(d.stats.INT);d.est=[];d.role=p.role;d.vibes=[...p.v];d.green=[...p.g];d.red=[...p.r];fillForm();saveDraft();Snd.p('shuf');toast('Předvolba nastavena. Všechno můžeš doladit.')}
   else if(D.drink){const i=$('#f-drink');d.drink=d.drink?(d.drink.includes(D.drink)?d.drink:(d.drink+', '+D.drink).slice(0,120)):D.drink;i.value=d.drink;syncMystery();saveDraft()}
   else if(D.add)addFlag(D.add);
   else if(D.pt){if(D.pt!=='cam')stopCam();d.ptab=D.pt;renderPortrait()}
@@ -1095,7 +1103,7 @@ function openSheet(id){
   <div class="big">${cardSVG(p)}</div>
   <button class="btn pri" data-a="png">Stáhnout kartu jako PNG</button>
   <label class="set" style="padding:12px 2px"><span>Skrýt INT v obrázku<small>Intimní hodnocení zůstane jen v zápisníku.</small></span><input type="checkbox" data-set="hideInt" ${S.settings.hideInt?'checked':''}></label>
-  <div class="box"><h2>Hodnocení</h2><div style="margin-top:8px">${STATS.map(x=>bar(ico(x.k)+x.n,p.stats[x.k],p.stats[x.k])+(x.k==='INT'&&IS_APK?`<details class="isub"><summary>Rozpad výkonu</summary><div>${ISUB.map(q=>bar(q.n,p.isub[q.k],p.isub[q.k])).join('')}</div></details>`:'')).join('')}</div>${p.verEst?'<p class="est">Věrnost je zatím odhad z ostatních hodnot. Nastavíš ji v úpravě karty.</p>':''}${IS_APK&&p.pos.length?`<p class="l">Preference</p><div class="tags" style="margin:0">${[p.top,...p.pos.filter(x=>x!==p.top)].map(x=>`<span class="tag p">${esc(x)}</span>`).join('')}</div>`:''}</div>
+  <div class="box"><h2>Hodnocení</h2><div style="margin-top:8px">${STATS.map(x=>bar(ico(x.k)+x.n,p.stats[x.k],p.stats[x.k])+(x.k==='INT'&&IS_APK?`<details class="isub"><summary>Rozpad výkonu</summary><div>${ISUB.map(q=>bar(q.n,p.isub[q.k],p.isub[q.k])).join('')}</div></details>`:'')).join('')}</div>${p.est.length?`<p class="est">Zatím jen odhad z ostatních hodnot: ${p.est.map(k=>STATS.find(x=>x.k===k).n).join(', ')}. Nastavíš v úpravě karty.</p>`:''}${IS_APK&&p.pos.length?`<p class="l">Preference</p><div class="tags" style="margin:0">${[p.top,...p.pos.filter(x=>x!==p.top)].map(x=>`<span class="tag p">${esc(x)}</span>`).join('')}</div>`:''}</div>
   ${IS_APK?logBox(p):''}
   <div class="box"><h2>Spis</h2><dl style="margin-top:12px">${meta.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div>
   ${p.vibes.length?`<div class="box"><h2>Vibe</h2>${tags(p.vibes,'')}</div>`:''}
@@ -1138,7 +1146,7 @@ function renderHall(){
   const v=$('#v-hall'),c=crowned(),top=topList().slice(0,3);
   const head=`<header class="top"><div><h1>SÍŇ SLÁVY</h1><p class="sub">To nejlepší z archivu</p></div></header>`;
   if(!c){v.innerHTML=head+`<div class="empty"><h2>Trůn čeká</h2><p>Jakmile odhalíš první kartu, objeví se tady.</p><button class="btn pri" data-a="new">Vytvořit kartu</button></div>`;return}
-  const pod=[top[1],top[0],top[2]],hs=[46,70,32],nn=[2,1,3],lead=['VZH','INT','KOM','KUC','POD','VER'];
+  const pod=[top[1],top[0],top[2]],hs=[46,70,32],nn=[2,1,3],lead=['VZH','INT','KOM','KUC','POD','VER','HUM'];
   v.innerHTML=head+`<div class="spot"><h2>Crown Jewel</h2><p class="hint">${S.crownId===c.id?'Korunována Viktorem osobně':'Nejvyšší OVR v archivu'}</p><button class="c" data-open="${c.id}">${cardSVG(c)}</button><p style="font:600 21px/1.2 var(--num)">${esc(c.name)}, ${c.age}</p><p class="hint">${esc([ROLES[c.role],c.city].filter(Boolean).join(' · '))}</p></div>
   ${base().length>1?'<button class="btn" data-a="vs" style="margin-top:14px">Porovnat dvě karty</button>':''}
   <div class="box"><h2>Top 3 pódium</h2><div class="pod">${pod.map((p,i)=>p?`<button data-open="${p.id}">${cardSVG(p,{still:true})}<div class="st" style="height:${hs[i]}px">${nn[i]}</div></button>`:'<span></span>').join('')}</div></div>
@@ -1168,7 +1176,7 @@ function renderStats(){
   $('#imp').onchange=e=>e.target.files[0]&&importJSON(e.target.files[0]);
 }
 async function wipe(){if(await ask('Smazat celý zápisník?','Zmizí všechny karty, fotky i poznámky. Bez zálohy je nepůjde obnovit.','Smazat vše')){S.profiles.forEach(bury);S.profiles=[];S.crownId=null;S.seq=0;editing=null;clearDraft();persist();renderStats();toast('Zápisník je prázdný.')}}
-function applyTheme(){document.documentElement.dataset.theme=S.settings.theme;$('meta[name=theme-color]').content=S.settings.theme==='light'?'#F5F3EE':'#08080A'}
+function applyTheme(){try{window.ViktorNative?.bars(S.settings.theme==='light')}catch(e){}document.documentElement.dataset.theme=S.settings.theme;$('meta[name=theme-color]').content=S.settings.theme==='light'?'#F5F3EE':'#08080A'}
 
 const DUP=20,MAXLV=5;
 const PACKS={base:{n:'Základní',c:100,w:{crown:3,elite:10,gold:22,silver:30,bronze:35},d:'3 karty'},gold:{n:'Zlatý',c:250,w:{crown:8,elite:24,gold:68,silver:0,bronze:0},d:'3 karty, samé zlaté a lepší'},crown:{n:'Korunní',c:600,w:{crown:35,elite:65,gold:0,silver:0,bronze:0},d:'3 karty Elite a Crown Jewel'}};
@@ -1889,6 +1897,7 @@ async function parseBackup(t){
   let u=fromB64(Array.from({length:g.n},(_,i)=>g.d[i+1]).join(''));if(id[0]==='z')u=await pipe(u,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(u));
 }
 async function copyText(t){
+  try{if(window.ViktorNative?.copy(t))return true}catch(e){}
   try{if(CAP()?.Clipboard){await CAP().Clipboard.write({string:t});return true}}catch(e){}
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;
@@ -1961,10 +1970,10 @@ function openDate(id){
 /* Tlačítko Zpět v Androidu */
 function goBack(){
   if(locked||$('#lock'))return;if($('#reveal'))return;const d=$('#dlg');if(!d.hidden){($('[data-x],[data-r="0"]',d)||$('button',d))?.click();return}
-  if(openId){closeSheet();return}if(tab==='game'&&gs!=='hub'){gGo('hub');return}if(tab!=='home'){go('home');return}IDB.put();CAP()?.App?.exitApp?.();
+  if(openId){closeSheet();return}if(tab==='game'&&gs!=='hub'){gGo('hub');return}if(tab!=='home'){go('home');return}IDB.put();window.ViktorNative?window.ViktorNative.exit():CAP()?.App?.exitApp?.();
 }
 /* ── Trofeje ── */
-const TRO=[['prvni','🗂️','Zapisovatel','První vlastní karta',()=>ownCards().length>0],['deset','📚','Kronikář','Deset vlastních karet',()=>ownCards().length>=10],['jewel','👑','Klenotník','Vlastní karta s OVR 90+',()=>ownCards().some(p=>calcOVR(p.stats)>=90)],['skala','🔒','Skála','Vlastní karta s Věrností 95+',()=>ownCards().some(p=>p.stats.VER>=95&&!p.verEst)],
+const TRO=[['prvni','🗂️','Zapisovatel','První vlastní karta',()=>ownCards().length>0],['deset','📚','Kronikář','Deset vlastních karet',()=>ownCards().length>=10],['jewel','👑','Klenotník','Vlastní karta s OVR 90+',()=>ownCards().some(p=>calcOVR(p.stats)>=90)],['skala','🔒','Skála','Vlastní karta s Věrností 95+',()=>ownCards().some(p=>p.stats.VER>=95&&!p.est.includes('VER'))],
  ['zlaty','🔥','Zlatý standard','Vlastní karta s INT 95+',()=>ownCards().some(p=>p.stats.INT>=95),1],['hat','🎩','Hat-trick','Tři zápisy v deníku u jedné karty',()=>ownCards().some(p=>p.log.length>=3),1],['noc','🌙','Noční směna','Zápis do deníku mezi 1:00 a 5:00',()=>ownCards().some(p=>p.log.some(e=>{const h=e.c&&new Date(e.c).getHours();return e.c&&h>=1&&h<5})),1],['desitka','💯','Bez chyby','Večer hodnocený 10/10',()=>ownCards().some(p=>p.log.some(e=>e.s===10)),1],
  ['pul','🃏','Sběratel','Dvacet postav v albu',()=>Object.keys(S.game.have).length>=20],['cele','🏛️','Plné album','Všechny herní postavy',()=>Object.keys(S.game.have).length>=ROSTER.length],['liga','⚔️','Mistr debaty','Pátá liga v aréně',()=>S.game.lg>=5],['svic','🥩','Po mámě','Svíčková na tři hvězdy',()=>S.game.st['cook:svickova']===3],['dum','🤫','Duch paneláku','Drum & postel na tři hvězdy',()=>S.game.st['bed:dnb']===3],['trener','⚽','Trenér','Deset výher v Zóně 90',()=>(S.game.hi['kick:w']||0)>=10],['tyden','💞','Vážná známost','Týden se stejnou Main',()=>S.game.main&&Date.now()-S.game.main.d0>=6048e5],['tyce','🔥','Král hospody','Výhra nad Mistryní sídliště',()=>!!S.game.st['foos:hard']],['slon','🐘','Sloní paměť','Největší pexeso na tři hvězdy',()=>S.game.st['mem:l']===3],['lvl','⭐','Stálý host','Desátá úroveň v Herně',()=>lvlOf(S.game.xp)>=10]];
 let trT=0;
