@@ -4,7 +4,7 @@ Osobní zápisník a herna v jednom souboru (`index.html`), bez sestavování a 
 
 **Otevřít:** https://slimaksmazeny.github.io/viktoruv-zapisnik/
 
-Všechny funkce jsou odemčené. V mobilu stačí v Chromu zvolit „Přidat na plochu“, po prvním načtení funguje i offline (`sw.js`). Nová verze se vydá pushem.
+Záložky: Zápisník, Recenze (hodnotí jedna nebo obě strany), Herna, Nová karta, Statistiky. Všechny funkce jsou odemčené. V mobilu stačí v Chromu zvolit „Přidat na plochu“, po prvním načtení funguje i offline (`sw.js`). Nová verze se vydá pushem.
 
 ## Data
 
