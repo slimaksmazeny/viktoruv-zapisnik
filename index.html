@@ -331,6 +331,11 @@ button.packbox{width:100%}
 @media (pointer:coarse){input[type=range]{pointer-events:none}.sl,:has(>input[type=range]){touch-action:pan-y}}input[type=range].drag{filter:brightness(1.15)}input[type=range].drag::-webkit-slider-thumb{transform:scale(1.3)}
 #more{position:fixed;z-index:60;height:64px;pointer-events:none;opacity:0;transition:opacity .2s;background:linear-gradient(transparent,var(--bg));display:flex;justify-content:center;align-items:flex-end;padding-bottom:6px}#more.on{opacity:1}#more svg{width:34px;height:34px;padding:6px;border-radius:50%;background:var(--gold);fill:none;stroke:#17130B;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .2s}#more.top svg{opacity:1;animation:mbob 1.4s ease-in-out infinite}@keyframes mbob{50%{transform:translateY(5px)}}@media (prefers-reduced-motion:reduce){#more svg{animation:none!important}}
 .mbars em{font-style:normal}#v-game:has(>.khost,>.mroom.cv) .gtop .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#v-game:has(>.khost,>.mroom.cv) .gtop>.row{flex:1 1 0}
+.exc{display:inline-flex;align-items:center;gap:7px;padding-left:5px}.exc img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 25%}.iol{padding-left:20px;margin:8px 0 10px;line-height:1.5;font-size:14.5px}.iol li{margin-bottom:5px}
+.drop{position:relative;display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:26px 18px;border:2px dashed var(--gold);border-radius:18px;background:var(--panel);cursor:pointer}.drop b{font-size:17px}.drop span{font-size:13.5px;color:var(--mut)}.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}.drop:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.iml{cursor:pointer}.iml input{width:24px;height:24px;accent-color:var(--gold);flex:none}.iml .hi{color:var(--ok)}.iml .lo{color:var(--bad)}.iml small{display:block}
+body.dropping::after{content:"Pusť sem kartu nebo zálohu";position:fixed;inset:12px;z-index:10002;display:grid;place-items:center;border:3px dashed var(--gold);border-radius:24px;background:rgba(8,8,10,.88);color:#F6E4AE;font:600 26px/1.3 var(--num);text-align:center;pointer-events:none}
+.quad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}.quad .btn{display:flex;flex-direction:column;gap:1px;min-height:58px;padding:6px 2px;font-size:12.5px}.quad span{font-size:19px;line-height:1.25}
 .hr{display:flex;align-items:center;gap:8px;flex:none}.fsb{width:42px;height:42px}.fsb[aria-pressed=true],body.fs .fsb{border-color:var(--gold);color:var(--goldInk)}
 body.fs:has(#v-game:not([hidden]) .gtop,#v-game:not([hidden]) .khd) nav{display:none}
 /* Rozehraná hra se vejde na obrazovku: plátno vyplní, co zbude */
@@ -500,7 +505,7 @@ addEventListener('pointerdown',e=>{bad=pan&&performance.now()-ls<110;pan=false},
 addEventListener('DOMContentLoaded',()=>{const m=document.createElement('div');m.id='more';m.setAttribute('aria-hidden','true');m.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';document.body.append(m);let q=0;
   const up=()=>{q=0;const sh=document.querySelector('#sheet'),v=sh&&!sh.hidden?sh:[...document.querySelectorAll('.view')].find(x=>!x.hidden);if(!v||document.querySelector('#reveal,#lock:not([hidden])')){m.className='';return}const left=v.scrollHeight-v.clientHeight-v.scrollTop,b=v.getBoundingClientRect();m.style.bottom=innerHeight-b.bottom+'px';m.style.left=b.left+'px';m.style.width=v.clientWidth+'px';m.className=left>40?'on'+(v.scrollTop<60?' top':''):''},ask=()=>{if(!q)q=requestAnimationFrame(up)};
   addEventListener('scroll',ask,{capture:true,passive:true});addEventListener('resize',ask);new MutationObserver(e=>{if(e.some(x=>x.target!==m))ask()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});ask()});
-const VER='1.6';
+const VER='1.7';
 
 const STATS=[
  {k:'VZH',n:'Vzhled',w:.16,c:['Krása je prý uvnitř. Hledáš dál','Příjemná na pohled, beze spěchu','Otáčí se za ní půlka tramvaje','Zapomněl jsi, co jsi chtěl říct']},
@@ -927,7 +932,7 @@ function renderHome(){
   ${unsaved()?`<div class="demo" style="margin:0 0 14px"><span>Bez zálohy: ${unsaved()} ${plural(unsaved())}. Ulož si ji, ať o nic nepřijdeš.</span><button data-a="export" style="color:var(--goldInk)">Zálohovat</button></div>`:''}
   <input class="field" id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Hledat v zápisníku" placeholder="Jméno, město, znamení, poznámka…" value="${esc(q)}">
   ${nd?`<div class="seg" style="margin-top:10px"><button data-src="own" aria-pressed="${src==='own'}">Moje karty (${no})</button><button data-src="demo" aria-pressed="${src==='demo'}">Ukázkové (${nd})</button></div>`:''}
-  ${S.profiles.length>1?'<div class="duo" style="margin:10px 0 0"><button class="btn" data-a="plan">Co dneska?</button><button class="btn" data-a="vs">Porovnat dvě karty</button></div>':''}
+  <div class="quad">${[['plan','🌆','Co dneska?',S.profiles.length>1],['vs','🆚','Porovnat',S.profiles.length>1],['sendc','📤','Poslat',no],['askimp','📥','Import',1]].map(b=>`<button class="btn" data-a="${b[0]}" ${b[3]?'':'disabled'}><span>${b[1]}</span>${b[2]}</button>`).join('')}</div>
   <div class="tools"><select class="field" id="sort" aria-label="Řazení"><option value="ovr">Nejvyšší OVR</option><option value="new">Nejnovější</option><option value="abc">Abecedně</option></select>
   <button class="iconbtn" data-lay="grid" aria-label="Mřížka karet">${I.grid}</button><button class="iconbtn" data-lay="list" aria-label="Kompaktní seznam">${I.list}</button></div>
   <div class="chips scrollx" id="filters">${Object.entries(FILTERS).map(([k,f])=>`<button class="chip" data-f="${k}" aria-pressed="${filt===k}">${f[0]}</button>`).join('')}</div>
@@ -1190,6 +1195,7 @@ function openSheet(id){
   s.innerHTML=`<div class="bar0"><span class="sub">SPIS VZ-${String(p.serial).padStart(4,'0')}</span><button class="iconbtn" data-a="close" aria-label="Zavřít detail"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="big">${cardSVG(p)}</div>
   <button class="btn pri" data-a="png">Stáhnout kartu jako PNG</button>
+  <button class="btn" data-a="send" style="margin-top:8px">Poslat kartu do počítače nebo mobilu</button>
   <label class="set" style="padding:12px 2px"><span>Skrýt INT v obrázku<small>Intimní hodnocení zůstane jen v zápisníku.</small></span><input type="checkbox" data-set="hideInt" ${S.settings.hideInt?'checked':''}></label>
   <div class="box"><h2>Hodnocení</h2><div style="margin-top:8px">${STATS.map(x=>bar(ico(x.k)+x.n,p.stats[x.k],p.stats[x.k])+(x.k==='INT'?`<details class="isub"><summary>Rozpad výkonu</summary><div>${ISUB.map(q=>bar(q.n,p.isub[q.k],p.isub[q.k])).join('')}</div></details>`:'')).join('')}</div>${p.est.length?`<p class="est">Zatím jen odhad z ostatních hodnot: ${p.est.map(k=>STATS.find(x=>x.k===k).n).join(', ')}. Nastavíš v úpravě karty.</p>`:''}${p.pos.length?`<p class="l">Preference</p><div class="tags" style="margin:0">${[p.top,...p.pos.filter(x=>x!==p.top)].filter(Boolean).map(x=>`<span class="tag p">${esc(x)}</span>`).join('')}</div>`:''}</div>
   ${logBox(p)}
@@ -1204,10 +1210,11 @@ const bar=(n,v,w,c)=>`<div class="bar"><span>${n}</span><span class="t"><i style
 $('#sheet').addEventListener('click',async e=>{
   const a=e.target.closest('[data-a]')?.dataset.a,p=S.profiles.find(x=>x.id===openId),lg=e.target.closest('[data-log]');if(a==='close'){closeSheet();return}if(lg&&p){openLog(p,lg.dataset.log);return}if(a==='rv'&&p){openReview(p.id);return}if(!a||!p)return;
   if(a==='png')downloadPNG(p);
+  if(a==='send')openExport([p.id]);
   if(a==='vs1')openVs(p.id);
   if(a==='crown'){const was=S.crownId===p.id;S.crownId=was?null:p.id;persist();openSheet(p.id);Snd.p(was?'off':'crown');toast(was?'Trůn je zase volný.':`${p.name} nosí korunu.`);if(tab==='log')renderLog()}
   if(a==='edit'){editing=structuredClone(p);editing.ptab=p.photo?'up':'svg';go('new')}
-  if(a==='del'&&await ask(`Smazat kartu ${p.name}?`,'Karta i celý spis zmizí z tohoto zařízení. Nejde to vrátit.')){bury(p);S.profiles=S.profiles.filter(x=>x.id!==p.id);fixCrown();persist();go(tab);Snd.p('del');toast('Karta smazána.')}
+  if(a==='del'&&await ask(`Smazat kartu ${p.name}?`,'Karta i celý spis zmizí z tohoto zařízení. Nejde to vrátit.')){undoSet(null);bury(p);S.profiles=S.profiles.filter(x=>x.id!==p.id);fixCrown();persist();go(tab);Snd.p('del');toast('Karta smazána.')}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId&&$('#dlg').hidden)closeSheet()});
 document.addEventListener('change',e=>{const k=e.target.dataset?.set;if(!k)return;
@@ -1223,6 +1230,9 @@ $('#views').addEventListener('click',e=>{
   else if(D.a==='resetf'){q='';filt='all';renderHome()}
   else if(D.a==='export')exportJSON();
   else if(D.a==='import')$('#imp').click();
+  else if(D.a==='askimp')askImport();
+  else if(D.a==='sendc')openExport();
+  else if(D.a==='undo')undoImport();
   else if(D.a==='wipe')wipe();
   else if(D.pin)pinBtn(D.pin);
   else if(D.a==='vs')openVs();
@@ -1259,15 +1269,15 @@ function renderStats(){
    <label class="set"><span>Skrýt INT v PNG<small>V obrázku bude místo čísla ••. Štítek s preferencí se nestahuje nikdy</small></span><input type="checkbox" data-set="hideInt" ${S.settings.hideInt?'checked':''}></label></div></div>
   <div class="box"><h2>Verze ${VER}</h2><p class="hint" style="margin-top:4px">Všechny funkce jsou odemčené.${Snd.ready?'':' Zvuky se ještě načítají.'}</p><button class="btn" data-a="news" style="margin-top:12px">Co je nového</button></div>
   <div class="box"><h2>Zámek PIN</h2><p class="hint" style="margin:4px 0 12px">${S.pin?'Zapnutý. Zápisník se zamkne při spuštění a po minutě mimo aplikaci.':'Vypnutý. Se zámkem se aplikace při spuštění zeptá na čtyři číslice.'}</p><div class="row"><button class="btn ${S.pin?'':'pri'}" data-pin="set">${S.pin?'Změnit PIN':'Nastavit PIN'}</button>${S.pin?'<button class="btn bad" data-pin="off">Vypnout</button>':''}</div></div>
-  <div class="box"><h2>Záloha do souboru</h2><p class="hint">Data jsou jen v tomhle prohlížeči. Smažou se spolu s jeho daty, proto si zálohu ukládej i jinam. ${S.backupAt?`Poslední záloha: ${new Date(S.backupAt).toLocaleDateString('cs-CZ')}.`:'Zatím žádnou nemáš.'}</p><div class="finish" style="margin-top:14px"><button class="btn pri" data-a="export">Exportovat zálohu (.JSON)</button><button class="btn" data-a="import">Importovat zálohu (.JSON)</button><input type="file" id="imp" accept=".json,application/json,text/plain" aria-label="Soubor zálohy" hidden></div></div>
+  <div class="box"><h2>Záloha do souboru</h2><p class="hint">Data jsou jen v tomhle prohlížeči. Smažou se spolu s jeho daty, proto si zálohu ukládej i jinam. Při importu si vybereš, jestli ji sloučit, nebo vším nahradit. ${S.backupAt?`Poslední záloha: ${new Date(S.backupAt).toLocaleDateString('cs-CZ')}.`:'Zatím žádnou nemáš.'}</p><div class="finish" style="margin-top:14px"><button class="btn pri" data-a="export">Exportovat zálohu (.JSON)</button><button class="btn" data-a="import">Importovat zálohu nebo kartu</button>${UNDO?`<button class="btn" data-a="undo">Vrátit stav před importem (${new Date(UNDO.at).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'})})</button>`:''}<button class="btn" data-a="sendc">Poslat jen vybrané karty</button><input type="file" id="imp" accept=".json,.txt,application/json,text/plain" aria-label="Soubor zálohy nebo karty" hidden></div></div>
   <div class="box" id="bkt"><h2>Záloha přes schránku</h2><p class="hint" style="margin-top:4px">Když nejde uložit soubor. Text vlož do poznámek nebo si ho pošli. Záloha není zašifrovaná.</p>${S.profiles.some(p=>p.photo)?'<label class="set" style="padding:10px 0"><span>Přidat i fotky<small>Záloha pak bude ve více částech</small></span><input type="checkbox" id="bph" checked></label>':'<div style="height:12px"></div>'}<button class="btn pri" id="bcp">Zkopírovat kompletní zálohu do schránky</button><div id="bkp" style="margin-top:10px"></div>
-   <label class="l" for="btx">Vložit zálohu z textu</label><textarea class="field" id="btx" style="min-height:90px;font:400 13px/1.45 var(--mono)" spellcheck="false" autocapitalize="off" placeholder="Sem vlož text zálohy, klidně všechny části najednou"></textarea><button class="btn" id="bin" style="margin-top:10px">Obnovit z textu</button></div>
+   <label class="l" for="btx">Vložit zálohu z textu</label><textarea class="field" id="btx" style="min-height:90px;font:400 13px/1.45 var(--mono)" spellcheck="false" autocapitalize="off" placeholder="Sem vlož text zálohy, klidně všechny části najednou"></textarea><button class="btn" id="bin" style="margin-top:10px">Pokračovat na náhled</button></div>
   <div class="box"><h2>Mazání</h2><div class="finish" style="margin-top:12px">${S.profiles.some(p=>p.demo)?'<button class="btn" data-a="cleardemo">Vymazat ukázková data</button>':''}<button class="btn bad" data-a="wipe">Smazat celý zápisník</button></div></div>`;
   $('#vol').oninput=e=>{const v=S.settings.vol=+e.target.value;e.target.style.setProperty('--p',v+'%');Snd.vol();Snd.p('pop')};$('#vol').onchange=persist;
   bindBackup();
-  $('#imp').onchange=e=>e.target.files[0]&&importJSON(e.target.files[0]);
+  $('#imp').onchange=e=>{const f=e.target.files[0];e.target.value='';f&&importFile(f)};
 }
-async function wipe(){if(await ask('Smazat celý zápisník?','Zmizí všechny karty, fotky i poznámky. Bez zálohy je nepůjde obnovit.','Smazat vše')){S.profiles.forEach(bury);S.profiles=[];S.crownId=null;S.seq=0;editing=null;clearDraft();persist();renderStats();toast('Zápisník je prázdný.')}}
+async function wipe(){if(await ask('Smazat celý zápisník?','Zmizí všechny karty, fotky i poznámky. Bez zálohy je nepůjde obnovit.','Smazat vše')){undoSet(null);S.profiles.forEach(bury);S.profiles=[];S.crownId=null;S.seq=0;editing=null;clearDraft();persist();renderStats();toast('Zápisník je prázdný.')}}
 function applyTheme(){try{window.ViktorNative?.bars(S.settings.theme==='light')}catch(e){}document.documentElement.dataset.theme=S.settings.theme;$('meta[name=theme-color]').content=S.settings.theme==='light'?'#F5F3EE':'#08080A'}
 
 const DUP=20,MAXLV=5;
@@ -2203,11 +2213,11 @@ async function pinBtn(k){if(S.pin&&!await pinCheck('Nejdřív současný PIN',tr
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();IDB.put();if(S.pin)document.body.classList.add('cov')}else{if(S.pin&&!locked&&Date.now()-hidAt>60000)lockApp();else document.body.classList.remove('cov')}});
 addEventListener('pagehide',()=>IDB.put());
 /* Přehled plné edice. Sám se ukáže jednou po každé větší verzi, znovu ze Statistik. */
-const NEWS=[['⛶','Celá obrazovka','Tlačítko vpravo nahoře v Herně. Hry se teď vejdou bez posouvání','game'],['🎭','Reálné i SVG postavy','Přepínač v Herně. Na kartě nastavíš model, povahu a hlášky','game'],['📝','Recenze pro obě strany','Ohodnoťte večer každý zvlášť. Uvidíš shodu, rozsudek a co chtěla jinak','log'],['🌙','Noční výdrž','Nová hra: let srdce nočním městem, tři noci a horečka','night'],['💞','Main holka','Živý pokoj, nálady, scény, SMS duel a relaxace','main'],['🍾','Flaška','Švihni prstem, vyber sázku a zahřej teploměr','flaska'],['🎡','Ruleta na večer','Kolo štěstí, Veto, Boost a VIP plán do deníku','ruleta'],['🔥','Deník výkonů, rozpad a preference','V detailu každé karty','card'],['⚔️','Souboj archivu','Tvoje karty proti sobě, 1v1 i 3v3','arena'],['⚽','Stolní fotbálek','Do pěti gólů, tři obtížnosti','foos'],['🏆','Trofeje','Osmnáct odznaků za zápisník i hry','tro'],['🆚','Porovnání 1v1 a Co dneska?','Na úvodní stránce zápisníku','vs'],['🔒','PIN a zálohy','Ve Statistikách','stats']];
+const NEWS=[['📤','Posílání karet','Jednu kartu pošleš do počítače a zpátky. Import ukáže náhled: sloučit, nahradit, nebo nechat obě','home'],['⛶','Celá obrazovka','Tlačítko vpravo nahoře v Herně. Hry se teď vejdou bez posouvání','game'],['🎭','Reálné i SVG postavy','Přepínač v Herně. Na kartě nastavíš model, povahu a hlášky','game'],['📝','Recenze pro obě strany','Ohodnoťte večer každý zvlášť. Uvidíš shodu, rozsudek a co chtěla jinak','log'],['🌙','Noční výdrž','Nová hra: let srdce nočním městem, tři noci a horečka','night'],['💞','Main holka','Živý pokoj, nálady, scény, SMS duel a relaxace','main'],['🍾','Flaška','Švihni prstem, vyber sázku a zahřej teploměr','flaska'],['🎡','Ruleta na večer','Kolo štěstí, Veto, Boost a VIP plán do deníku','ruleta'],['🔥','Deník výkonů, rozpad a preference','V detailu každé karty','card'],['⚔️','Souboj archivu','Tvoje karty proti sobě, 1v1 i 3v3','arena'],['⚽','Stolní fotbálek','Do pěti gólů, tři obtížnosti','foos'],['🏆','Trofeje','Osmnáct odznaků za zápisník i hry','tro'],['🆚','Porovnání 1v1 a Co dneska?','Na úvodní stránce zápisníku','vs'],['🔒','PIN a zálohy','Ve Statistikách','stats']];
 function news(force){
   if(!force&&S.seen===VER)return;S.seen=VER;persist();
   openPanel(`<p class="hint" style="margin-bottom:14px">Všechno je odemčené. Ťukni a rovnou tě tam vezmu.</p><div class="list">${NEWS.map(n=>`<button class="li gi" data-nw="${n[3]}"><span class="ge">${n[0]}</span><span><b>${n[1]}</b><small>${n[2]}</small></span><span></span></button>`).join('')}</div>`,'Co je nového');
-  $$('[data-nw]').forEach(b=>b.onclick=()=>{const k=b.dataset.nw;closeSheet();if(k==='card'){const p=ownCards()[0]||S.profiles[0];if(!p){go('new');return}openSheet(p.id);$('#logb')?.scrollIntoView({block:'center'})}else if(k==='vs')openVs();else if(k==='plan')openDate();else if(k==='stats'||k==='log'||k==='game')go(k);else{if(k==='arena')amode='own';go('game');gGo(k)}});
+  $$('[data-nw]').forEach(b=>b.onclick=()=>{const k=b.dataset.nw;closeSheet();if(k==='card'){const p=ownCards()[0]||S.profiles[0];if(!p){go('new');return}openSheet(p.id);$('#logb')?.scrollIntoView({block:'center'})}else if(k==='vs')openVs();else if(k==='plan')openDate();else if(k==='stats'||k==='log'||k==='game'||k==='home')go(k);else{if(k==='arena')amode='own';go('game');gGo(k)}});
 }
 function welcome(){
   if(S.ack)return;const d=$('#dlg'),sh=[$('#views'),$('nav')],end=()=>{S.ack=Date.now();persist();d.hidden=true;d.onclick=null;sh.forEach(x=>x.inert=false)};sh.forEach(x=>x.inert=true);
@@ -2226,14 +2236,15 @@ function backupDone(m){S.backupAt=Date.now();persist();if(tab==='home')renderHom
 const toB64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},fromB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(T)).arrayBuffer());
 const PART=240000; /* Android pustí do schránky jen asi 1 MB najednou */
-async function backupText(ph){
-  let u=new TextEncoder().encode(JSON.stringify(backupObj(ph))),f='p';if(window.CompressionStream){u=await pipe(u,new CompressionStream('gzip'));f='z'}
+const backupText=ph=>packText(backupObj(ph));
+async function packText(o){
+  let u=new TextEncoder().encode(JSON.stringify(o)),f='p';if(window.CompressionStream){u=await pipe(u,new CompressionStream('gzip'));f='z'}
   const b=toB64(u),id=f+uid().slice(-6),n=Math.ceil(b.length/PART);return Array.from({length:n},(_,i)=>`VZ2:${id}:${i+1}/${n}:${b.slice(i*PART,(i+1)*PART)};`);
 }
 async function parseBackup(t){
   t=t.trim();if(t[0]==='{')return JSON.parse(t);
   const G={};for(const m of t.replace(/\s+/g,'').matchAll(/VZ2:(\w+):(\d+)\/(\d+):([A-Za-z0-9+/=]+);/g)){const g=G[m[1]]=G[m[1]]||{n:+m[3],d:{}};g.d[m[2]]=m[4]}
-  const L=Object.entries(G);if(!L.length)throw Error('Tohle není záloha zápisníku. Zkontroluj, jestli se text vložil celý.');
+  const L=Object.entries(G);if(!L.length)throw Error('Tohle není karta ani záloha zápisníku. Zkontroluj, jestli se text vložil celý.');
   const[id,g]=L[L.length-1],mis=Array.from({length:g.n},(_,i)=>i+1).filter(i=>!g.d[i]);if(mis.length)throw Error(`Chybí část ${mis.join(', ')} z ${g.n}. Vlož ji pod ostatní.`);
   let u=fromB64(Array.from({length:g.n},(_,i)=>g.d[i+1]).join(''));if(id[0]==='z')u=await pipe(u,new DecompressionStream('gzip'));return JSON.parse(new TextDecoder().decode(u));
 }
@@ -2243,20 +2254,93 @@ async function copyText(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
   const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;top:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok;
 }
-/* Sloučí zálohu se současnými daty: u stejné karty vyhrává novější verze, záznamy deníku se spojí. */
-function applyBackup(r){
-  if(!Array.isArray(r?.profiles))throw Error('Tohle není platná záloha zápisníku.');
-  const fresh=!ownCards().length,raw=r.profiles,ok=raw.map(x=>[clean(x),x]).filter(x=>x[0]),bad=raw.length-ok.length;if(raw.length&&!ok.length)throw Error('V záloze není žádná použitelná karta.');
-  const m=new Map(S.profiles.map(p=>[p.id,p]));let add=0,upd=0,same=0;
-  for(const[p,x]of ok){const e=m.get(p.id);if(p.demo&&!fresh&&!e)continue;if(!e){m.set(p.id,p);add++;continue}
-    const nw=p.updatedAt>e.updatedAt,k=nw?p:e,o=nw?e:p;if(nw&&x.noPhoto&&!p.photo&&e.photo)k.photo=e.photo;const ids=new Set(k.log.map(l=>l.id));k.log=[...k.log,...o.log.filter(l=>!ids.has(l.id))];m.set(p.id,clean(k));nw?upd++:same++}
-  S.profiles=[...m.values()];S.seq=Math.max(S.seq,0,...S.profiles.map(p=>p.serial));if(r.crownId&&(fresh||!S.crownId))S.crownId=r.crownId;if(r.vip)S.vip=true;
-  if(r.game){const g=cleanGame(r.game),o=S.game;if(!fresh||o.xp>g.xp){g.coins=Math.max(g.coins,o.coins);g.xp=Math.max(g.xp,o.xp);g.lg=Math.max(g.lg,o.lg);for(const q of['have','st','hi'])for(const k in o[q])g[q][k]=Math.max(g[q][k]||0,o[q][k]);for(const k in o.rec){const a=g.rec[k]=g.rec[k]||{};for(const z in o.rec[k])a[z]=Math.max(a[z]||0,o.rec[k][z])}for(const k of['day','q','gift','streak','mode'])g[k]=o[k];if(o.main)g.main=o.main;g.tr={...g.tr,...o.tr};if(o.deck?.length)g.deck=o.deck}S.game=g}
-  if(fresh&&r.settings)S.settings=cleanSet(r.settings);
-  fixCrown();persist();applyTheme();Snd.vol();renderStats();Snd.p('ok');
-  toast([add&&`Přidáno: ${add}`,upd&&`aktualizováno: ${upd}`,same&&`beze změny: ${same}`,bad&&`přeskočeno: ${bad} (chybí jméno nebo věk 18+)`].filter(Boolean).join(', ')+'.');
+/* ───────── Posílání karet a import s náhledem ───────── */
+const slug=n=>norm(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'karta';
+const nKar=n=>`${n} ${plural(n)}`;
+/* Stav před posledním importem: týden se dá vrátit, smazání karty nebo zápisníku ho zahodí */
+let UNDO=null;
+const undoSet=o=>{UNDO=o;try{if(IDB.ok){const t=IDB.db.transaction('kv','readwrite').objectStore('kv');o?t.put(JSON.stringify(o),'undo'):t.delete('undo')}}catch(e){}};
+const undoLoad=()=>{try{if(!IDB.ok)return;const q=IDB.db.transaction('kv').objectStore('kv').get('undo');q.onsuccess=()=>{try{const o=JSON.parse(q.result);if(o?.s&&Date.now()-o.at<6048e5)UNDO=o;else if(o)undoSet(null);if(UNDO&&tab==='stats')renderStats()}catch(e){}}}catch(e){}};
+async function undoImport(){if(!UNDO)return;if(!await ask('Vrátit stav před importem?','Změny, které jsi udělal od importu, zmizí.','Vrátit zpět',false))return;const pin=S.pin,a=S.ack,n=S.seen;hydrate(JSON.parse(UNDO.s));S.pin=pin;S.ack=a;S.seen=n;undoSet(null);editing=null;fixCrown();persist();applyTheme();Snd.vol();go('stats');Snd.p('ok');toast('Zápisník je zpátky ve stavu před importem.')}
+/* Verze pro kamaráda: bez deníku, poznámek, intimního hodnocení a preferencí */
+const shareCard=(p,o)=>{const c=structuredClone(p);if(!o.photo&&c.photo){c.photo=null;c.noPhoto=true}if(!o.priv){c.log=[];c.notes='';c.pos=[];c.top='';delete c.isub;delete c.stats.INT;c.gm.note='';c.gm.hl='';c.pub=true}return c};
+let exSel=new Set,exO={priv:true,photo:true};
+function openExport(ids){
+  const L=S.profiles.filter(p=>!p.demo||ids?.includes(p.id));exSel=new Set(ids||[]);exO={priv:true,photo:true};
+  if(!L.length){toast('Nejdřív si vytvoř kartu.');go('new');return}
+  openPanel(`${L.length>1?`<p class="l" style="margin-top:0">Které karty</p><div class="chips" id="exl">${L.map(p=>`<button class="chip exc" data-ex="${p.id}" aria-pressed="${exSel.has(p.id)}"><img alt="" src="${portraitSrc(p)}">${esc(p.name)}</button>`).join('')}</div>`:''}
+   <p class="l">Pro koho to je</p><div class="seg" style="margin:0"><button data-exp="1" aria-pressed="true">💻 Pro sebe, všechno</button><button data-exp="0" aria-pressed="false">🤝 Pro kamaráda</button></div><p class="hint" id="exh" style="margin-top:7px"></p>
+   <label class="set" style="padding:12px 0"><span>Přidat fotku<small>Bez ní se použije kreslený portrét</small></span><input type="checkbox" id="exf" checked></label>
+   <div class="finish" style="margin-top:6px"><button class="btn pri seal" id="exs">Odeslat do jiného zařízení</button><button class="btn" id="exd">Stáhnout soubor</button><button class="btn" id="ext">Zkopírovat jako text</button></div><div id="exo" style="margin-top:10px"></div>
+   <div class="box"><h2>Jak ji dostat do počítače</h2><ol class="iol"><li>Pošli si soubor přes Quick Share, mail, Disk nebo kabel.</li><li>Na počítači otevři tenhle zápisník ve svém prohlížeči.</li><li>Přetáhni soubor kamkoli do okna, nebo v Zápisníku ťukni na Importovat.</li></ol><p class="hint">Soubor není zašifrovaný. Komu ho pošleš, ten si ho přečte.</p></div>`,'Poslat kartu');
+  const up=()=>{const n=exSel.size;$('#exh').textContent=exO.priv?'Celá karta včetně deníku, recenzí a poznámek.':'Bez deníku, recenzí, poznámek, preferencí a intimního hodnocení.';['exs','exd','ext'].forEach(i=>$('#'+i).disabled=!n);$('#exo').innerHTML=''};
+  const obj=()=>({app:'viktoruv-zapisnik',kind:'card',version:3,exportedAt:new Date().toISOString(),profiles:S.profiles.filter(p=>exSel.has(p.id)).map(p=>shareCard(p,exO))}),nm=()=>{const a=S.profiles.filter(p=>exSel.has(p.id));return a.length===1?'karta-'+slug(a[0].name):`karty-${a.length}-viktoruv-zapisnik`};
+  const save=async()=>{const R=await saveBlob(new Blob([JSON.stringify(obj())],{type:'application/json'}),nm()+'.json');if(R==='file'){Snd.p('save');toast('Soubor je stažený. Teď ho pošli do druhého zařízení.')}else if(R==='no')toast('Soubor tu nejde uložit. Zkopíruj kartu jako text.')};
+  $$('[data-ex]').forEach(b=>b.onclick=()=>{const i=b.dataset.ex;exSel.has(i)?exSel.delete(i):exSel.add(i);b.setAttribute('aria-pressed',exSel.has(i));up()});
+  $$('[data-exp]').forEach(b=>b.onclick=()=>{exO.priv=b.dataset.exp==='1';$$('[data-exp]').forEach(c=>c.setAttribute('aria-pressed',c===b));up()});$('#exf').onchange=e=>exO.photo=e.target.checked;
+  $('#exd').onclick=save;
+  $('#exs').onclick=async()=>{const f=new File([JSON.stringify(obj())],nm()+'.txt',{type:'text/plain'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'Karta ze zápisníku'});Snd.p('ok');return}catch(e){if(e.name==='AbortError')return}}await save()};
+  $('#ext').onclick=async()=>{const P=await packText(obj());const cp=async i=>{if(await copyText(P[i])){Snd.p('pop');toast(P.length>1?`Část ${i+1} z ${P.length} je ve schránce.`:'Karta je ve schránce. Vlož ji na druhém zařízení do okna Importovat.');return true}$('#exo').innerHTML='<p class="hint">Schránka je zablokovaná. Označ text a zkopíruj ho ručně.</p><textarea class="field" readonly style="min-height:90px"></textarea>';$('#exo textarea').value=P.join('\n');$('#exo textarea').select();return false};
+    if(P.length===1)return cp(0);$('#exo').innerHTML=`<p class="hint">Text je dlouhý, má ${P.length} části. Zkopíruj postupně všechny.</p><div class="chips" style="margin-top:8px">${P.map((_,i)=>`<button class="chip" data-xp="${i}">Část ${i+1}</button>`).join('')}</div>`;$$('[data-xp]').forEach(b=>b.onclick=async()=>{if(await cp(+b.dataset.xp))b.setAttribute('aria-pressed','true')})};
+  up();
 }
-async function importJSON(f){try{applyBackup(await parseBackup(await f.text()))}catch(e){toast(e instanceof SyntaxError?'Soubor je poškozený nebo to není záloha.':e.message)}}
+const impErr=e=>{Snd.p('err');toast(e instanceof SyntaxError||e instanceof TypeError||e.name==='InvalidCharacterError'?'Soubor nebo text je poškozený, nebo není ze zápisníku.':e.message)};
+async function importText(t){try{openImport(await parseBackup(t))}catch(e){impErr(e)}}
+async function importFile(f){if(f.size>6e7){toast('Soubor je moc velký, to nebude karta ani záloha.');return}await importText(await f.text())}
+const importJSON=importFile;
+/* Vstup: soubor, schránka, nebo vložený text */
+function askImport(){
+  openPanel(`<label class="drop" id="idz"><b>Vybrat soubor</b><span>Kartu nebo celou zálohu. Na počítači ho sem můžeš i přetáhnout.</span><input type="file" id="imf" accept=".json,.txt,application/json,text/plain"></label>
+   <button class="btn" id="imc" style="margin-top:12px">Vložit ze schránky</button><label class="l" for="imt">Nebo vlož text</label><textarea class="field" id="imt" style="min-height:110px;font:400 13px/1.45 var(--mono)" spellcheck="false" autocapitalize="off" placeholder="VZ2:…"></textarea><button class="btn pri" id="img" style="margin-top:10px">Pokračovat</button><p class="hint" style="margin-top:12px">Nic se neuloží hned. Nejdřív uvidíš, co je uvnitř.</p>`,'Importovat');
+  $('#imf').onchange=e=>e.target.files[0]&&importFile(e.target.files[0]);$('#img').onclick=()=>$('#imt').value.trim()?importText($('#imt').value):toast('Nejdřív vlož text.');
+  $('#imc').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t.trim())throw 0;$('#imt').value=t;importText(t)}catch(e){toast('Schránka je prázdná nebo zablokovaná. Vlož text ručně do pole.');$('#imt').focus()}};
+}
+/* Náhled: co je uvnitř a co s tím */
+function openImport(r){
+  if(!Array.isArray(r?.profiles))throw Error('Tohle není karta ani záloha zápisníku.');
+  const card=r.kind==='card',all=r.profiles.map(x=>[clean(x),x]).filter(x=>x[0]),bad=r.profiles.length-all.length,fresh=!ownCards().length;if(!all.length&&(card||r.profiles.length))throw Error('Není tu žádná použitelná karta. Každá musí mít jméno a věk aspoň 18.');
+  if(card)all.forEach(([p])=>{if(p.demo){p.demo=false;p.id=uid()}});
+  const L=all.filter(([p])=>!p.demo),me=new Map(S.profiles.map(p=>[p.id,p])),sel=new Set(L.map(x=>x[0].id)),hit=L.filter(([p])=>me.has(p.id)).length,when=r.exportedAt&&!isNaN(new Date(r.exportedAt))?new Date(r.exportedAt).toLocaleDateString('cs-CZ',{day:'numeric',month:'long',year:'numeric'}):'';
+  let mode='merge',game=!!r.game,set=fresh&&!!r.settings;
+  const stat=p=>{const e=me.get(p.id);if(!e)return S.profiles.some(q=>!q.demo&&norm(q.name)===norm(p.name))?['Nová, stejné jméno už máš','']:['Nová','hi'];return p.updatedAt>e.updatedAt?['Novější než tvoje','hi']:p.updatedAt<e.updatedAt?['Tvoje je novější','lo']:['Stejná verze','']};
+  const M=card?[['merge','Sloučit','U karty, kterou už máš, zůstane novější verze a deníky se spojí.'],['replace','Nahradit','Tvoje verze stejné karty se přepíše tou ze souboru, včetně deníku.'],['both','Nechat obě','Karta se přidá jako další kopie, tvoje zůstane beze změny.']]:[['merge','Sloučit','Nic se nesmaže. Přidají se chybějící karty, u stejných zůstane novější verze a deníky se spojí. Karty, které jsi tu mezitím smazal, se vrátí.'],['replace','Nahradit vše','Všechno, co je v zápisníku teď, se smaže a nahradí obsahem zálohy. PIN zůstane.']];
+  const draw=()=>{const ex=mode==='replace'&&!card,lost=ex?ownCards().filter(p=>!sel.has(p.id)).length:0;
+    openPanel(`<p class="sub" style="margin-bottom:12px">${card?L.length>1?'Soubor s kartami':'Soubor s kartou':'Celá záloha'}${when?' · '+when:''}</p>
+    ${!card||hit?`<p class="l" style="margin-top:0">Co s tím</p><div class="seg" style="margin:0">${M.map(m=>`<button data-im="${m[0]}" aria-pressed="${m[0]===mode}">${m[1]}</button>`).join('')}</div><p class="hint" style="margin-top:8px">${M.find(m=>m[0]===mode)[2]}</p>`:''}
+    ${L.length?`<p class="l">${card&&L.length===1?'Karta':`Karty (${sel.size} z ${L.length})`}</p><div class="list">${L.map(([p,x])=>{const t=stat(p);return`<label class="li iml"><img alt="" src="${portraitSrc(p)}"><span><b>${esc(p.name)}, ${p.age}</b><small class="${t[1]}">${t[0]}</small><small>OVR ${calcOVR(p.stats)}${p.log.length?` · deník ${p.log.length}`:''}${x.noPhoto?' · bez fotky':p.photo?' · s fotkou':''}</small></span><input type="checkbox" data-ic="${p.id}" ${sel.has(p.id)?'checked':''} aria-label="Importovat kartu ${esc(p.name)}"></label>`}).join('')}</div>`:'<p class="hint" style="margin-top:12px">V záloze nejsou žádné vlastní karty.</p>'}
+    ${bad?`<p class="hint" style="margin-top:8px">Přeskočeno: ${bad}. Chybí jméno nebo věk aspoň 18.</p>`:''}
+    ${r.game?`<label class="set"><span>Herna<small>${mode==='replace'?'Mince, album, rekordy a trofeje ze zálohy':'Vezme se vyšší počet mincí, hvězd a rekordů'}</small></span><input type="checkbox" id="imgm" ${game?'checked':''}></label>`:''}${r.settings?`<label class="set"><span>Nastavení<small>Zvuk, motiv a řazení</small></span><input type="checkbox" id="imst" ${set?'checked':''}></label>`:''}
+    ${lost?`<p class="errmsg" style="margin-top:12px">Smaže se ${nKar(lost)}, ${lost===1?'která v záloze není nebo není vybraná':'které v záloze nejsou nebo nejsou vybrané'}.</p>`:''}
+    <button class="btn ${ex?'bad':'pri seal'}" id="imgo" style="margin-top:16px" ${sel.size||!card&&(game||set||ex)?'':'disabled'}>${ex?'Nahradit celý zápisník':card?`${hit&&mode!=='both'?mode==='replace'?'Nahradit':'Sloučit':'Přidat'} ${sel.size===1?'kartu':nKar(sel.size)}`:'Sloučit zálohu'}</button><p class="hint" style="text-align:center;margin-top:8px">Týden to půjde vrátit ve Statistikách.</p>`,'Co je uvnitř');
+    const s=$('#sheet');$$('[data-im]').forEach(b=>b.onclick=()=>{mode=b.dataset.im;if(!card)set=mode==='replace'?!!r.settings:fresh&&!!r.settings;keep()});$$('[data-ic]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.ic):sel.delete(c.dataset.ic);keep()});if($('#imgm'))$('#imgm').onchange=e=>{game=e.target.checked;keep()};if($('#imst'))$('#imst').onchange=e=>{set=e.target.checked;keep()};
+    $('#imgo').onclick=async()=>{if(ex&&!await ask('Opravdu nahradit celý zápisník?',`Teď tu máš ${nKar(ownCards().length)}. Po nahrazení jich bude ${sel.size}.`,'Nahradit'))return;applyImport(r,{card,mode,game,set,all,sel});};function keep(){const y=s.scrollTop;draw();$('#sheet').scrollTop=y}};
+  draw();
+}
+/* Stejná karta ze dvou zařízení: vyhrává novější, deníky se spojí, recenze s hodnocením obou stran má přednost */
+function mergeCard(e,p,x){const nw=p.updatedAt>e.updatedAt,k=structuredClone(nw?p:e),o=nw?e:p;if(nw&&!p.photo&&e.photo&&x.noPhoto)k.photo=e.photo;
+  if(x.pub&&nw){k.notes=k.notes||e.notes;k.pos=e.pos;k.top=e.top;k.isub=e.isub;k.stats.INT=e.stats.INT;k.est=e.est;k.gm=e.gm}
+  const m=new Map(k.log.map(l=>[l.id,l]));for(const l of o.log){const c=m.get(l.id);if(!c||!c.r?.p&&l.r?.p)m.set(l.id,l)}k.log=[...m.values()];return[clean(k),nw]}
+function applyImport(r,{card,mode,game,set,all,sel}){
+  undoSet({at:Date.now(),s:JSON.stringify(S)});const fresh=!ownCards().length,m=new Map(S.profiles.map(p=>[p.id,p])),ser=()=>new Set([...m.values()].filter(p=>!p.demo).map(p=>p.serial));let add=0,upd=0,same=0,seq=S.seq;const pick=all.filter(([p])=>sel.has(p.id));if(!card&&mode==='merge'&&!m.size)all.forEach(([p])=>p.demo&&m.set(p.id,p));
+  const put=p=>{if(!p.serial||ser().has(p.serial))p.serial=seq=Math.max(seq,...ser(),0)+1;m.set(p.id,p);add++};
+  if(!card&&mode==='replace'){
+    const old=new Map(m);m.clear();for(const[p,x]of all){if(!p.demo&&!sel.has(p.id))continue;if(x.noPhoto&&!p.photo&&old.get(p.id)?.photo)p.photo=old.get(p.id).photo;m.set(p.id,p);if(!p.demo)add++}
+    S.crownId=r.crownId||null;S.vip=!!r.vip||S.vip;S.profiles=[...m.values()];seq=0;if(r.game&&game)S.game=cleanGame(r.game);else for(const[id,p]of old)if(!m.has(id))bury(p);
+  }else{
+    for(const[p,x]of pick){const e=m.get(p.id);if(!e)put(p);else if(mode==='both'){p.id=uid();p.serial=0;p.createdAt=Date.now();put(p)}else if(mode==='replace'){if(x.noPhoto&&!p.photo)p.photo=e.photo;p.serial=e.serial;m.set(p.id,p);upd++}else{const[k,nw]=mergeCard(e,p,x);k.serial=e.serial;const ch=JSON.stringify(k.log)!==JSON.stringify(e.log);m.set(p.id,k);nw||ch?upd++:same++}}
+    S.profiles=[...m.values()];if(!card){if(r.crownId&&(fresh||!S.crownId))S.crownId=r.crownId;if(r.vip)S.vip=true;
+    if(r.game&&game){const g=cleanGame(r.game),o=S.game;if(!fresh||o.xp>g.xp){g.coins=Math.max(g.coins,o.coins);g.xp=Math.max(g.xp,o.xp);g.lg=Math.max(g.lg,o.lg);for(const q of['have','st','hi'])for(const k in o[q])g[q][k]=Math.max(g[q][k]||0,o[q][k]);for(const k in o.rec){const a=g.rec[k]=g.rec[k]||{};for(const z in o.rec[k])a[z]=Math.max(a[z]||0,o.rec[k][z])}for(const k of['day','q','gift','streak','mode','mc'])g[k]=o[k];if(o.main)g.main=o.main;g.tr={...g.tr,...o.tr};if(o.deck?.length)g.deck=o.deck}S.game=g}}
+  }
+  if(!card&&set&&r.settings)S.settings=cleanSet(r.settings);S.seq=Math.max(seq,0,...S.profiles.map(p=>p.serial));editing=null;fixCrown();
+  if(!persist()){const u=UNDO;hydrate(JSON.parse(u.s));undoSet(null);persist();closeSheet();toast('Nevešlo se to do paměti prohlížeče. Nic se nezměnilo.');return}
+  applyTheme();Snd.vol();closeSheet();src='own';Snd.p('ok');const one1=card&&pick.length===1&&S.profiles.find(p=>p.id===pick[0][0].id);go(card?'home':'stats');if(one1)openSheet(one1.id);
+  const T=[add&&`${mode==='replace'&&!card?'Obnoveno':'Přidáno'}: ${add}`,upd&&`aktualizováno: ${upd}`,same&&`beze změny: ${same}`].filter(Boolean).join(', ');toast(T?T[0].toUpperCase()+T.slice(1)+'.':'Hotovo.');
+}
+/* Počítač: soubor jde přetáhnout kamkoli do okna, text vložit přes Ctrl+V */
+{const hasF=e=>[...(e.dataTransfer?.types||[])].includes('Files'),can=()=>!locked&&$('#dlg').hidden;let n=0;const off=()=>{n=0;document.body.classList.remove('dropping')};
+addEventListener('dragenter',e=>{if(hasF(e)&&can()){n++;document.body.classList.add('dropping')}});addEventListener('dragleave',e=>{if(hasF(e)&&--n<=0)off()});addEventListener('dragover',e=>{if(hasF(e))e.preventDefault()});
+addEventListener('drop',e=>{if(!hasF(e))return;e.preventDefault();off();if(!can())return;const f=[...e.dataTransfer.files].find(f=>/\.(json|txt)$/i.test(f.name));f?importFile(f):toast('Přetáhni soubor karty nebo zálohy (.json nebo .txt).')});
+addEventListener('paste',e=>{if(!can()||e.target.closest?.('input,textarea'))return;const t=e.clipboardData?.getData('text')||'';if(/^\s*VZ2:/.test(t)||/^\s*\{"app":"viktoruv-zapisnik"/.test(t)){e.preventDefault();importText(t)}})}
 function bindBackup(){
   const o=$('#bkp'),ph=$('#bph');
   $('#bcp').onclick=async()=>{const b=$('#bcp');b.disabled=true;const P=await backupText(ph?ph.checked:true);b.disabled=false;const full=!ph||ph.checked,got=new Set;
@@ -2264,7 +2348,7 @@ function bindBackup(){
     if(P.length===1){if(await cp(0)){if(full)backupDone('Celá záloha je ve schránce. Vlož ji třeba do poznámek nebo do mailu.');else{Snd.p('ok');toast('Záloha bez fotek je ve schránce. Vlož ji třeba do poznámek.')}}return}
     o.innerHTML=`<p class="hint">Záloha je velká, takže má ${P.length} ${P.length<5?'části':'částí'}. Zkopíruj každou a vlož je pod sebe do jedné poznámky.</p><div class="chips" style="margin-top:8px">${P.map((_,i)=>`<button class="chip" data-pt2="${i}">Část ${i+1} z ${P.length}</button>`).join('')}</div>`;
     $$('[data-pt2]',o).forEach(x=>x.onclick=async()=>{if(await cp(+x.dataset.pt2)){x.setAttribute('aria-pressed','true');toast(`Část ${+x.dataset.pt2+1} je ve schránce. Vlož ji do poznámky.`);if(got.size===P.length&&full)setTimeout(()=>backupDone('Všechny části zkopírované.'),1600)}})};
-  $('#bin').onclick=async()=>{const t=$('#btx').value;if(!t.trim()){toast('Nejdřív do pole vlož text zálohy.');return}try{applyBackup(await parseBackup(t))}catch(e){Snd.p('err');toast(e instanceof SyntaxError||e instanceof TypeError||e.name==='InvalidCharacterError'?'Text zálohy je poškozený nebo neúplný.':e.message)}};
+  $('#bin').onclick=async()=>{const t=$('#btx').value;if(!t.trim()){toast('Nejdřív do pole vlož text zálohy.');return}importText(t)};
 }
 
 /* ───────── Deník výkonů ───────── */
@@ -2543,7 +2627,7 @@ addEventListener('pagehide',stopCam);
   const ls=readLS();if(ls?.settings?.theme==='light')document.documentElement.dataset.theme='light';
   let db=null;try{db=await Promise.race([IDB.get(),new Promise((_,j)=>setTimeout(()=>j(0),4000))])}catch(e){IDB.ok=false}
   const raw=db&&Array.isArray(db.profiles)&&(db.savedAt||0)>(ls?.savedAt||0)?db:ls;
-  hydrate(raw);loadDraft();applyTheme();if(S.pin)$('#shell').classList.add('cov');go('home');if(raw)IDB.soon();navigator.storage?.persist?.().catch(()=>{});
+  hydrate(raw);undoLoad();loadDraft();applyTheme();if(S.pin)$('#shell').classList.add('cov');go('home');if(raw)IDB.soon();navigator.storage?.persist?.().catch(()=>{});
   if(CAP()?.App?.addListener)CAP().App.addListener('backButton',goBack);
   if(S.pin)await lockApp();welcome();if(S.ack)news();checkTr();
   if('serviceWorker'in navigator&&location.protocol==='https:'&&location.hostname!=='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});

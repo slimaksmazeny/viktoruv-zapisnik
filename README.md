@@ -8,7 +8,7 @@ Záložky: Zápisník, Recenze (hodnotí jedna nebo obě strany), Herna, Nová k
 
 ## Data
 
-Zůstávají v prohlížeči (localStorage a kopie v IndexedDB) a nikam se neposílají. Do repozitáře nikdy nenahrávej zálohu `.json`.
+Jednotlivé karty i celou zálohu jde poslat souborem nebo textem a při importu sloučit, nebo nahradit. Data zůstávají v prohlížeči (localStorage a kopie v IndexedDB) a nikam se neposílají. Do repozitáře nikdy nenahrávej zálohu `.json`.
 
 ## Zvuky a písma
 
