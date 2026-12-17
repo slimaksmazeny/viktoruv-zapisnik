@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08080A">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Zápisník">
+<title>Viktorův zápisník // Archiv</title>
+<style>
+/*@fonts*//*@css*/</style>
+</head>
+<body>
+<div id="shell">
+  <div id="views">
+    <section class="view" id="v-home" aria-label="Zápisník"></section>
+    <section class="view" id="v-new" aria-label="Nová karta" hidden></section>
+    <section class="view" id="v-log" aria-label="Recenze" hidden></section>
+    <section class="view" id="v-game" aria-label="Herna" hidden></section>
+    <section class="view" id="v-stats" aria-label="Statistiky a data" hidden></section>
+  </div>
+  <nav aria-label="Hlavní navigace">
+    <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>Zápisník</button>
+    <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500a4 4 0 0 1 8 1.500c0 6-8 11-8 11zM9 11l2 2 4-4"/></svg>Recenze</button>
+    <button data-tab="game"><svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 4 8c-1 3-4 3-5 0H8c-1 3-4 3-5 0a5 5 0 0 1 4-8zM8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg>Herna</button>
+    <button data-tab="new"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v7c0 4-3 6-7 8-4-2-7-4-7-8V6zM12 9v6M9 12h6"/></svg>Nová karta</button>
+    <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10M3 20h18"/></svg>Statistiky</button>
+  </nav>
+  <div id="sheet" role="dialog" aria-modal="true" aria-label="Detail karty" hidden></div>
+  <div id="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT" hidden></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+/*@js*/</script>
+<script type="application/json" id="bank">/*@bank*/</script>
+</body>
+</html>

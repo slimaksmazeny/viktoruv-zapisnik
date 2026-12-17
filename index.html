@@ -1369,7 +1369,8 @@ function fin({key,title,text,n,coins,again,next,back='hub'}){
   const t0=performance.now();let on=true;onEnd(()=>on=false);(function c(now){if(!on||!$('#gc'))return;const k=clamp((now-t0-300)/700,0,1);$('#gc').textContent=`+${Math.round(coins*k)} 🪙`;if(k<1)requestAnimationFrame(c)})(t0);
   if(n===3&&!REDUCED){const c=document.createElement('canvas');c.id='fx';document.body.append(c);const f=makeFX(c);gT(()=>f.burst(130,['#D4AF37','#F6E4AE','#6FCF9F','#fff']),700);onEnd(()=>{f.stop();c.remove()})}
 }
-function renderGame(){({hub:gHub,album:gAlbum,packs:gPacks,recs:gRecs,swipe:gSwipe,arena:gArena,cook:gCook,bed:gBed,mem:gMem,kick:gKick,main:gMain,foos:gFoos,tro:gTro,flaska:gFlaska,ruleta:gRuleta,night:gNight})[gs]()}
+const GAMES={hub:gHub,album:gAlbum,packs:gPacks,recs:gRecs,swipe:gSwipe,arena:gArena,cook:gCook,bed:gBed,mem:gMem,kick:gKick,main:gMain,foos:gFoos,tro:gTro,flaska:gFlaska,ruleta:gRuleta,night:gNight};
+function renderGame(){GAMES[gs]()}
 
 /* ── Rozcestník ── */
 const COV={
