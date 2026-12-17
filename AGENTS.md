@@ -11,6 +11,7 @@
 
 ## Kde co je
 - `src/sablona.html` kostra, `src/style.css` styly, `src/fonts.css` a `src/bank.json` zakódovaná písma a zvuky: **nečti je, jsou obrovské**.
+- Hry mají vlastní soubory `NNx-hra-*.js`, třeba `29b-hra-showdown.js`. Balíčky, cesta sezóny a sady jsou v `19a`, Rádce v `38-radce.js`.
 - `src/js/NN-nazev.js` skládá se podle čísel do jednoho společného skriptu. Všechno je v globálním prostoru, takže dávej pozor na stejná jména.
 - `02-data` texty a seznamy, `05-stav-a-uloziste` stav `S` a ukládání, `07-zvuk` engine `Snd`, `12-nova-karta` formulář, `14-detail` detail karty, `17-hra-jadro` společné věci pro hry, `18-hra-rozcestnik` úvod Herny, `32` až `34` záloha, galerie a posílání karet, `36-recenze`, `37` porovnání, rande, flaška a ruleta, start aplikace.
 

@@ -40,7 +40,7 @@ function fin({key,title,text,n,coins,again,next,back='hub'}){
   gEnd();const g=S.game,l0=lvlOf(g.xp),old=key?g.st[key]||0:0,xp=15+n*15;g.coins+=coins;g.xp+=xp;if(key&&n>old)g.st[key]=n;if(n)bumpQ('star',n);
   const l=lvlOf(g.xp);if(l>l0)g.coins+=l*25;persist();
   const a=lvlAt(l),b=lvlAt(l+1);
-  V().innerHTML=gHead('Výsledek','',back)+`<div class="spot gover">${stars(n,'big')}<h2 style="font-size:28px">${title}</h2><p class="hint" style="margin:8px 0 2px">${text}</p><p class="gcoin" id="gc">+0 🪙</p>${key&&n>old&&old?'<p class="hint">Nový rekord.</p>':''}<div class="meter" style="height:7px;margin-top:14px"><i id="xpb" style="transition:width .9s;width:${clamp((g.xp-xp-a)/(b-a)*100,0,100)}%"></i></div><p class="hint">Úroveň ${l}, +${xp} XP</p>${l>l0?`<p class="lvup pop">Nová úroveň ${l}! Bonus ${l*25} 🪙</p>`:''}<div class="finish">${next?'<button class="btn pri" id="gnx">Pokračovat dál</button>':''}<button class="btn ${next?'':'pri'}" id="gag">Hrát znovu</button><button class="btn" data-gg="${back}">Zpět</button></div></div>`;
+  V().innerHTML=gHead('Výsledek','',back)+`<div class="spot gover">${stars(n,'big')}<h2 style="font-size:28px">${title}</h2><p class="hint" style="margin:8px 0 2px">${text}</p><p class="gcoin" id="gc">+0 🪙</p>${key&&n>old&&old?'<p class="hint">Nový rekord.</p>':''}<div class="meter" style="height:7px;margin-top:14px"><i id="xpb" style="transition:width .9s;width:${clamp((g.xp-xp-a)/(b-a)*100,0,100)}%"></i></div><p class="hint">Úroveň ${l}, +${xp} XP</p>${l>l0?`<p class="lvup pop">Nová úroveň ${l}! Bonus ${l*25} 🪙</p>`:''}${(w=>`<button class="goal" data-gg="${w[2]}"><span>${w[0]}</span>${w[1]}</button>`)(nextGoal())}<div class="finish">${next?'<button class="btn pri" id="gnx">Pokračovat dál</button>':''}<button class="btn ${next?'':'pri'}" id="gag">Hrát znovu</button><button class="btn" data-gg="${back}">Zpět</button></div></div>`;
   V().scrollTop=0;$('#gag').onclick=again;if(next)$('#gnx').onclick=next;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=$('#xpb');if(e)e.style.width=(g.xp-a)/(b-a)*100+'%'}));
   [0,1,2].slice(0,n).forEach(i=>gT(()=>{Snd.p('s'+(i+1),{j:0});Snd.vib(20)},260+i*260));
@@ -48,6 +48,6 @@ function fin({key,title,text,n,coins,again,next,back='hub'}){
   const t0=performance.now();let on=true;onEnd(()=>on=false);(function c(now){if(!on||!$('#gc'))return;const k=clamp((now-t0-300)/700,0,1);$('#gc').textContent=`+${Math.round(coins*k)} 🪙`;if(k<1)requestAnimationFrame(c)})(t0);
   if(n===3&&!REDUCED){const c=document.createElement('canvas');c.id='fx';document.body.append(c);const f=makeFX(c);gT(()=>f.burst(130,['#D4AF37','#F6E4AE','#6FCF9F','#fff']),700);onEnd(()=>{f.stop();c.remove()})}
 }
-const GAMES={hub:gHub,album:gAlbum,packs:gPacks,recs:gRecs,swipe:gSwipe,arena:gArena,cook:gCook,bed:gBed,mem:gMem,kick:gKick,main:gMain,foos:gFoos,tro:gTro,flaska:gFlaska,ruleta:gRuleta,night:gNight};
+const GAMES={hub:gHub,album:gAlbum,packs:gPacks,recs:gRecs,swipe:gSwipe,arena:gArena,cook:gCook,bed:gBed,mem:gMem,kick:gKick,main:gMain,foos:gFoos,tro:gTro,flaska:gFlaska,ruleta:gRuleta,night:gNight,guess:gGuess,show:gShow,road:gRoad};
 function renderGame(){GAMES[gs]()}
 

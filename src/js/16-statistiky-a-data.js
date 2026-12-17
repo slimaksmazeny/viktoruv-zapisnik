@@ -31,12 +31,12 @@ const QUESTS=[['cook','Dokonči 2 recepty',2],['arena','Vyhraj v aréně',1],['p
 const today=()=>{const d=new Date;return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const numMap=(m,re,max)=>{const o={};if(m&&typeof m==='object')for(const k in m)if(re.test(k)){const n=Math.round(Number(m[k]));if(n>0)o[k]=Math.min(n,max)}return o};
 function cleanGame(g){
-  const o={coins:200,have:{},mode:'svg',xp:0,st:{},hi:{},rec:{},tr:{},main:null,lg:1,day:0,q:{},gift:0,streak:0};
+  const o={coins:200,have:{},mode:'svg',xp:0,st:{},hi:{},rec:{},tr:{},main:null,lg:1,day:0,q:{},gift:0,streak:0,sm:0,s0:0,sc:0,pity:0,fp:{},set:{}};
   if(g&&typeof g==='object'){const N=(v,m)=>clamp(Math.round(Number(v))||0,0,m);
     o.coins=N(g.coins,999999);for(const k in g.have||{})if(FIC[k])o.have[k]=clamp(N(g.have[k],MAXLV),1,MAXLV);
     if(['svg','mix','own'].includes(g.mode))o.mode=g.mode;o.mc=!!g.mc;o.xp=N(g.xp,1e7);o.st=numMap(g.st,/^\w+:\w+$/,3);o.hi=numMap(g.hi,/^\w+:\w+$/,1e6);
     for(const id in g.rec||{})if(/^[\w-]{1,40}$/.test(id))o.rec[id]=numMap(g.rec[id],/^(cook|bed|arena|night)$/,1e6);
-    o.lg=clamp(N(g.lg,999),1,999);o.day=N(g.day,1e9);o.q=numMap(g.q,/^\w+$/,99);o.gift=N(g.gift,1e9);o.streak=N(g.streak,9999);o.deck=arr(g.deck).slice(0,15);o.main=cleanMain(g.main);o.tr=numMap(g.tr,/^\w+$/,9e15);o.fm=['4-4-2','4-3-3','5-3-2'].includes(g.fm)?g.fm:'4-4-2'}
+    o.lg=clamp(N(g.lg,999),1,999);o.day=N(g.day,1e9);o.q=numMap(g.q,/^\w+$/,99);o.gift=N(g.gift,1e9);o.streak=N(g.streak,9999);o.sm=N(g.sm,999999);o.s0=Math.min(o.xp,N(g.s0,1e7));o.sc=N(g.sc,99);o.pity=N(g.pity,99);o.fp=numMap(g.fp,/^(base|gold|crown)$/,99);o.set=numMap(g.set,/^\w+$/,9e15);o.deck=arr(g.deck).slice(0,15);o.main=cleanMain(g.main);o.tr=numMap(g.tr,/^\w+$/,9e15);o.fm=['4-4-2','4-3-3','5-3-2'].includes(g.fm)?g.fm:'4-4-2'}
   if(!Object.keys(o.have).length){const by=t=>ROSTER.filter(p=>tierKey(calcOVR(p.stats))===t);[...by('gold').slice(0,1),...by('silver').slice(0,2),...by('bronze').slice(0,2)].forEach(p=>o.have[p.id]=1)}
   return o;
 }

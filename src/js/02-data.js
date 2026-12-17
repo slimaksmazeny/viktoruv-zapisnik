@@ -21,7 +21,7 @@ addEventListener('pointerdown',e=>{bad=pan&&performance.now()-ls<110;pan=false},
 addEventListener('DOMContentLoaded',()=>{const m=document.createElement('div');m.id='more';m.setAttribute('aria-hidden','true');m.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';document.body.append(m);let q=0;
   const up=()=>{q=0;const sh=document.querySelector('#sheet'),v=sh&&!sh.hidden?sh:[...document.querySelectorAll('.view')].find(x=>!x.hidden);if(!v||document.querySelector('#reveal,#lock:not([hidden])')){m.className='';return}const left=v.scrollHeight-v.clientHeight-v.scrollTop,b=v.getBoundingClientRect();m.style.bottom=innerHeight-b.bottom+'px';m.style.left=b.left+'px';m.style.width=v.clientWidth+'px';m.className=left>40?'on'+(v.scrollTop<60?' top':''):''},ask=()=>{if(!q)q=requestAnimationFrame(up)};
   addEventListener('scroll',ask,{capture:true,passive:true});addEventListener('resize',ask);new MutationObserver(e=>{if(e.some(x=>x.target!==m))ask()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});ask()});
-const VER='1.8';
+const VER='2.0';
 
 const STATS=[
  {k:'VZH',n:'Vzhled',w:.16,c:['Krása je prý uvnitř. Hledáš dál','Příjemná na pohled, beze spěchu','Otáčí se za ní půlka tramvaje','Zapomněl jsi, co jsi chtěl říct']},

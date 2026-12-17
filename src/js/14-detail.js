@@ -49,6 +49,7 @@ $('#views').addEventListener('click',e=>{
   else if(D.a==='export')exportJSON();
   else if(D.a==='import')$('#imp').click();
   else if(D.a==='askimp')askImport();
+  else if(D.a==='rad')openRadce();
   else if(D.a==='sendc')openExport();
   else if(D.a==='undo')undoImport();
   else if(D.a==='wipe')wipe();
